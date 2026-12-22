@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Agronomic response surfaces: hierarchical fitting and extrema</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">Agronomic response surfaces: hierarchical fitting and
+extrema</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="integrated-agronomic-experiment">Integrated agronomic
+experiment</h2>
+<p><strong>Learning objective.</strong> Analyze a simulated complete
+block experiment with randomization assumed (the generated rows are in
+standard order) with 25 fertilizer settings in four hypothetical blocks.
+Each plot is an independent experimental unit within a block; yield is
+in t/ha, rates in kg/ha. Block is modeled as an additive fixed effect,
+not a random effect. This design cannot support arbitrary within-plot
+repeated measures. The residual reference for the lack-of-fit partition
+can include block-by-setting interaction.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-08, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">108</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>),<span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>),<span class="at">block=</span><span class="fu">factor</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>yield <span class="ot">&lt;-</span> <span class="fu">with</span>(d,<span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span><span class="fl">+.12</span><span class="sc">*</span>(<span class="fu">as.integer</span>(block)<span class="sc">-</span><span class="dv">1</span>))<span class="sc">+</span><span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">1</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>full <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;yield&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">block=</span><span class="st">&#39;block&#39;</span>,<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>selected <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;yield&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">block=</span><span class="st">&#39;block&#39;</span>,<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">TRUE</span>,<span class="at">selection_method=</span><span class="st">&#39;AICc&#39;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_fit_statistics</span>(full)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(selected<span class="sc">$</span>selection_candidates)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_cv_polynomial</span>(selected,<span class="at">folds=</span><span class="dv">5</span>,<span class="at">selection=</span><span class="st">&#39;reselect&#39;</span>,<span class="at">seed=</span><span class="dv">108</span>)<span class="sc">$</span>fold_status</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_predict_original</span>(full,<span class="fu">data.frame</span>(<span class="at">N=</span><span class="dv">50</span>,<span class="at">P=</span><span class="dv">25</span>,<span class="at">block=</span><span class="fu">factor</span>(<span class="st">&#39;A&#39;</span>,<span class="at">levels=</span><span class="fu">levels</span>(d<span class="sc">$</span>block))),<span class="at">interval=</span><span class="st">&#39;confidence&#39;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_efficiency_extrema</span>(full,<span class="at">block_level=</span><span class="st">&#39;A&#39;</span>)<span class="sc">$</span>technical<span class="sc">$</span>maximum</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>legacy <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(d,<span class="st">&#39;yield&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">block=</span><span class="st">&#39;block&#39;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(legacy)</span></code></pre></div>
+<p>Report selected and fixed specifications separately. Group factor
+settings across blocks in predictive validation; use the fixed model for
+conventional inference. Predict for an explicit observed block, and note
+that these fitted levels are not a population distribution of blocks.
+Investigate residual structure before recommending confirmation
+experiments. Report the original-unit optimum, feasibility and
+uncertainty; do not interpret a significant term as a treatment
+recommendation.</p>
+<p><strong>Síntese em português.</strong> Exemplo simulado de adubação
+com blocos fixos. Comparar seleção hierárquica e ajuste completo,
+validar por condições agrupadas e explicitar o bloco nas predições e nos
+ótimos.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<p>This example uses simulated fertilizer rates and two responses, not
+field data. Model selection is exploratory; ordinary p-values and
+bootstrap intervals conditional on the selected formula do not include
+model-search uncertainty.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">40</span>,<span class="dv">80</span>,<span class="dv">120</span>), <span class="at">K=</span><span class="fu">c</span>(<span class="dv">30</span>,<span class="dv">60</span>,<span class="dv">90</span>), <span class="at">replicate=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>yield <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> .<span class="dv">04</span><span class="sc">*</span>d<span class="sc">$</span>N <span class="sc">-</span> .<span class="dv">00023</span><span class="sc">*</span>d<span class="sc">$</span>N<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> .<span class="dv">02</span><span class="sc">*</span>d<span class="sc">$</span>K <span class="sc">-</span> .<span class="dv">00016</span><span class="sc">*</span>d<span class="sc">$</span>K<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="at">sd=</span>.<span class="dv">15</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>quality <span class="ot">&lt;-</span> <span class="dv">12</span><span class="fl">+.03</span><span class="sc">*</span>d<span class="sc">$</span>K<span class="fl">-.00015</span><span class="sc">*</span>d<span class="sc">$</span>K<span class="sc">^</span><span class="dv">2</span><span class="sc">+</span><span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="at">sd=</span>.<span class="dv">2</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>coded <span class="ot">&lt;-</span> <span class="fu">rsm_code</span>(d,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">rsm_fit_many</span>(coded,<span class="fu">c</span>(<span class="st">&quot;yield&quot;</span>,<span class="st">&quot;quality&quot;</span>),<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>),<span class="at">select=</span><span class="cn">TRUE</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>fits<span class="sc">$</span>summary</span></code></pre></div>
+<p>Use the fixed full model for inference, compare residual diagnostics
+and lack of fit, and decode coded coordinates before applying economic
+prices in natural units.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(coded,<span class="st">&quot;yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_fit_statistics</span>(f)<span class="sc">$</span>statistics</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_fit_statistics</span>(f)<span class="sc">$</span>lack_of_fit</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(f)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_box_extrema</span>(f)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_decode</span>(<span class="fu">as.data.frame</span>(<span class="fu">as.list</span>(opt<span class="sc">$</span>maximum<span class="sc">$</span>solution)),f<span class="sc">$</span>coding)</span></code></pre></div>
+<p>For this legacy extrema helper, fit directly on natural units so
+costs match the factor units. The newer
+<code>rsm_efficiency_extrema()</code> takes costs in original units even
+for a coded fit. Prices below are illustrative only.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>natural <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&quot;yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_box_extrema</span>(natural,<span class="at">response_price=</span><span class="dv">1000</span>,<span class="at">factor_cost=</span><span class="fu">c</span>(<span class="at">N=</span><span class="dv">3</span>,<span class="at">K=</span><span class="dv">2</span>))<span class="sc">$</span>maximum</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">rsm_bootstrap_extrema</span>(natural,<span class="at">B=</span><span class="dv">50</span>,<span class="at">seed=</span><span class="dv">42</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>b<span class="sc">$</span>intervals</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>b<span class="sc">$</span>valid_per_statistic</span></code></pre></div>
+<p>Residual resampling assumes independent homoscedastic errors and
+fixed design; parametric resampling additionally assumes Gaussian
+errors. Pairs resampling can change estimability and is a sensitivity
+analysis for fixed designs. Report failed replicates and boundary
+solutions. Percentile intervals are marginal, not joint; This legacy
+bootstrap helper provides percentile intervals. The newer
+<code>rsm_bootstrap_polynomial()</code> and
+<code>rsm_bootstrap_intervals()</code> expose limited BCa support;
+model-selection-aware inference is not certified.</p>
+<h2 id="explicit-coordinate-and-anova-contracts">Explicit coordinate and
+ANOVA contracts</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&quot;yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>),<span class="at">coding=</span><span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_predict_original</span>(f2,d[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,],<span class="at">interval=</span><span class="st">&quot;confidence&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_polynomial_coefficients</span>(f2)<span class="sc">$</span>coefficients</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_polynomial_anova</span>(f2)<span class="sc">$</span>sequential</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_polynomial_anova</span>(f2)<span class="sc">$</span>partial</span></code></pre></div>
+<p>The legacy <code>predict()</code> and optimization functions consume
+<strong>analysis coordinates</strong>. For a coded fit, decode optimum
+coordinates before interpreting doses; for economic optimization use
+costs in analysis units or fit in natural units. Automatic coding of
+several responses uses one common map. Additive fixed blocks are
+retained; the reference residual can include block-by-treatment
+interaction. Exact numeric factor settings define cells, so harmonize
+nominal levels explicitly before fitting.</p>
+<h2 id="predictive-and-influence-diagnostics">Predictive and influence
+diagnostics</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_collinearity</span>(f2)<span class="sc">$</span>term_gvif</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_collinearity</span>(f2)<span class="sc">$</span>condition</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_influence</span>(f2)<span class="sc">$</span>rows[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="fu">rsm_cv_polynomial</span>(f2, <span class="at">folds=</span><span class="dv">9</span>, <span class="at">repeats=</span><span class="dv">1</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>cv<span class="sc">$</span>metrics</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>cv<span class="sc">$</span>fold_status</span></code></pre></div>
+<p>Replicated settings are kept together, including across blocks.
+Fixed-model PRESS and grouped CV answer different questions. If
+selection was performed on all data, use
+<code>selection = "reselect"</code> to assess the selection procedure.
+Incomplete CV has no primary score; report coverage and reasons rather
+than treating failed folds as missing at random. Influence flags require
+agronomic investigation; never remove an observation just because a
+heuristic threshold is exceeded.</p>
+<h2 id="multiple-responses-with-explicit-compatibility">Multiple
+responses with explicit compatibility</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">rsm_fit_many</span>(d,<span class="fu">c</span>(<span class="st">&quot;yield&quot;</span>,<span class="st">&quot;quality&quot;</span>),<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>),<span class="at">coding=</span><span class="st">&quot;auto&quot;</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">select=</span><span class="cn">FALSE</span>,<span class="at">response_options=</span><span class="fu">list</span>(<span class="at">quality=</span><span class="fu">list</span>(<span class="at">type=</span><span class="st">&quot;pure_quadratic&quot;</span>)))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>m<span class="sc">$</span>status</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_multi_contract</span>(m)<span class="sc">$</span>model_common_original</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_multi_contract</span>(m)<span class="sc">$</span>row_overlap</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_predict_many</span>(m,<span class="fu">data.frame</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">60</span>,<span class="dv">100</span>),<span class="at">K=</span><span class="fu">c</span>(<span class="dv">40</span>,<span class="dv">80</span>)),<span class="at">interval=</span><span class="st">&quot;confidence&quot;</span>)<span class="sc">$</span>predictions</span></code></pre></div>
+<p>Use common complete cases when matched responses are essential, or
+retain separate samples for each fit and report their overlap. An
+observed bounding box is not a convex hull. Predictions require explicit
+shared block levels when blocks are fitted. Marginal intervals are not
+simultaneous intervals. For optimization in the legacy API, verify the
+contract first and use analysis coordinates; legacy block handling has
+not been changed by these new prediction helpers.</p>
+<h2 id="alternative-hierarchical-selection-criteria">Alternative
+hierarchical selection criteria</h2>
+<p>For small experiments, the corrected information criterion AICc
+counts the residual variance as an estimated parameter. The search
+considers all admissible hierarchical subsets of the specified starting
+family on the same rows and retains fixed blocks. <code>PRESS</code> and
+<code>CV_RMSE</code> measure leave-one-row-out prediction, not
+prediction at new experimental settings. For the latter, use grouped CV
+with <code>selection = "reselect"</code>; the selection criterion is
+repeated in each training fold. Neither score differences nor Akaike
+weights provide valid post-selection confidence intervals.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: selection-criteria</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>sd03 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N =</span> <span class="sc">-</span><span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">K =</span> <span class="sc">-</span><span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">replicate =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>sd03<span class="sc">$</span>yield <span class="ot">&lt;-</span> <span class="dv">12</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> sd03<span class="sc">$</span>N <span class="sc">-</span> sd03<span class="sc">$</span>K<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">sin</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(sd03))) <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>sf03 <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(sd03, <span class="st">&quot;yield&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;K&quot;</span>), <span class="at">select =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                           <span class="at">selection_method =</span> <span class="st">&quot;AICc&quot;</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sf03<span class="sc">$</span>selection_candidates)</span></code></pre></div>
+<h2 id="publication-tables">Publication tables</h2>
+<p>For a data frame returned by the analysis workflow, keep a numeric
+version and a separate editorial view. The formatted p-values are
+display strings, not numbers used in subsequent inference. The optional
+Word and Excel exports are editable; the LaTeX fragment can be included
+in a manuscript.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: scientific-tables</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>report_example <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                             <span class="at">estimate =</span> <span class="fu">c</span>(<span class="fl">1.234567</span>, <span class="fl">0.04567</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                             <span class="at">p_value =</span> <span class="fu">c</span>(<span class="fl">0.00001</span>, <span class="fl">0.0712</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">rsm_scientific_table</span>(report_example, <span class="at">language =</span> <span class="st">&quot;en&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                           <span class="at">title =</span> <span class="st">&quot;Illustrative coefficients&quot;</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>tab<span class="sc">$</span>display</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>tab<span class="sc">$</span>raw</span></code></pre></div>
+<p>Use <code>rsm_report_tables(fit, kind = "fit")</code> with a fitted
+polynomial to generate the coefficient, ANOVA, lack-of-fit and
+fit-statistics tables. <code>rsm_report_tables()</code> also supports
+multiresponse, design, bootstrap and sampled multiobjective outputs. Use
+<code>rsm_export_table(tab, "table.docx")</code>,
+<code>rsm_export_table(tab, "table.xlsx")</code> or
+<code>rsm_export_table(tab, "table.tex")</code> to export the selected
+table. Word requires <code>officer</code> and <code>flextable</code>;
+Excel requires <code>openxlsx</code>. Wide tables should be split into
+focused sets of columns. Excel stores the editorial display and raw data
+in separate worksheets and identifies nonfinite values explicitly.
+Source diagnostic messages are retained in their original language.
+These tables do not correct for model selection or generate simultaneous
+intervals.</p>
+</body>
+</html>

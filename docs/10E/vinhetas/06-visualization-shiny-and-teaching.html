@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>rsmFlow: Visualization, Shiny, and Teaching Workflows</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">rsmFlow: Visualization, Shiny, and Teaching
+Workflows</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="two--and-three-factor-publication-grids">Two- and three-factor
+publication grids</h2>
+<p><strong>Learning objective.</strong> Distinguish observed points from
+fitted means and distinguish a slice from a projection. The data are
+simulated doses in kg/ha and yield in t/ha. The hull flags are geometric
+support indicators, not confidence limits. Feasibility in a grid does
+not certify feasibility between grid nodes.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-06, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>), <span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>), <span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>a <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>b <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">8</span><span class="sc">-</span>((N<span class="dv">-30</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-40</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>s2 <span class="ot">&lt;-</span> <span class="fu">rsm_surface2d_data</span>(f,<span class="at">n=</span><span class="dv">31</span>,<span class="at">units=</span><span class="st">&#39;original&#39;</span>,<span class="at">region=</span><span class="st">&#39;hull&#39;</span>,<span class="at">response_range=</span><span class="fu">c</span>(<span class="dv">8</span>,<span class="cn">Inf</span>))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(s2<span class="sc">$</span>grid)<span class="sc">==</span><span class="dv">31</span><span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">106</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>d3 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">50</span>,<span class="dv">100</span>),<span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>),<span class="at">K=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">30</span>,<span class="dv">60</span>),<span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>d3<span class="sc">$</span>yield <span class="ot">&lt;-</span> <span class="fu">with</span>(d3,<span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((K<span class="dv">-35</span>)<span class="sc">/</span><span class="dv">30</span>)<span class="sc">^</span><span class="dv">2</span>)<span class="sc">+</span><span class="fu">rnorm</span>(<span class="fu">nrow</span>(d3),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>f3 <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d3,<span class="st">&#39;yield&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>,<span class="st">&#39;K&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>s3 <span class="ot">&lt;-</span> <span class="fu">rsm_surface3d_data</span>(f3,<span class="at">n=</span><span class="dv">15</span>,<span class="at">slice_factor=</span><span class="st">&#39;K&#39;</span>,<span class="at">slice_levels=</span><span class="fu">c</span>(<span class="dv">15</span>,<span class="dv">30</span>,<span class="dv">45</span>),<span class="at">region=</span><span class="st">&#39;hull&#39;</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(s3<span class="sc">$</span>slices)<span class="sc">==</span><span class="dv">3</span><span class="sc">*</span><span class="dv">15</span><span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&#39;ggplot2&#39;</span>,<span class="at">quietly=</span><span class="cn">TRUE</span>) <span class="sc">&amp;&amp;</span> <span class="fu">packageVersion</span>(<span class="st">&#39;ggplot2&#39;</span>) <span class="sc">&gt;=</span> <span class="st">&#39;3.4.0&#39;</span>) {</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">rsm_plot_surface2d</span>(s2,<span class="st">&#39;contour&#39;</span>,<span class="st">&#39;pt&#39;</span>,<span class="at">labels=</span><span class="fu">c</span>(<span class="at">N=</span><span class="st">&#39;N (kg/ha)&#39;</span>,<span class="at">P=</span><span class="st">&#39;P (kg/ha)&#39;</span>)))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">rsm_plot_surface3d</span>(s3,<span class="st">&#39;slices&#39;</span>,<span class="st">&#39;en&#39;</span>,<span class="at">labels=</span><span class="fu">c</span>(<span class="at">N=</span><span class="st">&#39;N (kg/ha)&#39;</span>,<span class="at">P=</span><span class="st">&#39;P (kg/ha)&#39;</span>,<span class="at">K=</span><span class="st">&#39;K (kg/ha)&#39;</span>)))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="fu">message</span>(<span class="st">&#39;ggplot2 &gt;= 3.4.0 unavailable: static figures not produced.&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: volume-optional, eval=FALSE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&#39;plotly&#39;</span>,<span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  box3 <span class="ot">&lt;-</span> <span class="fu">rsm_surface3d_data</span>(f3,<span class="at">n=</span><span class="dv">15</span>,<span class="at">region=</span><span class="st">&#39;box&#39;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rsm_plot_surface3d</span>(box3,<span class="st">&#39;isosurface&#39;</span>,<span class="st">&#39;en&#39;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The supplementary legacy visualization recipe below uses uncoded fits
+so the plotted coordinates are the original dose units. It is not
+evaluated by default; the current hull-aware examples above are
+preferred for supported regions.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: legacy-overlay-optional, eval=FALSE</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fa <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fb <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(d,<span class="st">&#39;b&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">list</span>(fa,fb)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>limits <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">low=</span><span class="dv">6</span>,<span class="at">high=</span><span class="dv">10</span>),<span class="fu">list</span>(<span class="at">low=</span><span class="dv">4</span>,<span class="at">high=</span><span class="dv">8</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>over <span class="ot">&lt;-</span> <span class="fu">rsm_overlaid_contour</span>(fits, <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">goal=</span><span class="st">&#39;max&#39;</span>,<span class="at">low=</span><span class="dv">8</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">goal=</span><span class="st">&#39;max&#39;</span>,<span class="at">low=</span><span class="dv">6</span>)),<span class="at">x=</span><span class="st">&#39;N&#39;</span>,<span class="at">y=</span><span class="st">&#39;P&#39;</span>,<span class="at">n=</span><span class="dv">31</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(over)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">rsm_desirability_surface</span>(fits,<span class="fu">c</span>(<span class="st">&#39;max&#39;</span>,<span class="st">&#39;max&#39;</span>),limits,<span class="at">x=</span><span class="st">&#39;N&#39;</span>,<span class="at">y=</span><span class="st">&#39;P&#39;</span>,<span class="at">n=</span><span class="dv">31</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ds)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>front <span class="ot">&lt;-</span> <span class="fu">rsm_pareto</span>(fits,<span class="fu">c</span>(<span class="st">&#39;max&#39;</span>,<span class="st">&#39;max&#39;</span>),<span class="at">n=</span><span class="dv">500</span>,<span class="at">seed=</span><span class="dv">106</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot_pareto</span>(front)</span></code></pre></div>
+<p>Use a common response scale across slices. Volumes and isosurfaces
+use the full box; use slices or nodes to show hull-restricted support.
+Static exports are available for 2D plots; static 3D publication export
+is pending. Do not start <code>run_rsm_app()</code> during knitting;
+Shiny feature parity is not certified.</p>
+<p><strong>Síntese em português.</strong> Informar unidades, níveis de
+corte, escala comum e domínio. As observações são distintas da
+superfície ajustada; a região delimitada por casco convexo não é uma
+região de confiança.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<h1 id="visualization-shiny-and-teaching-workflows">Visualization,
+Shiny, and teaching workflows</h1>
+<p><strong>Role in the vignette curriculum.</strong> This vignette owns
+communication: static and interactive graphics, higher-dimensional
+views, the optional Shiny interface, GUI-to-code reproducibility, and
+teaching sequences. Statistical model details are intentionally
+referenced rather than repeated.</p>
+<h2 id="every-plot-should-answer-a-question">1. Every plot should answer
+a question</h2>
+<p>A response surface can be visualized in many ways, but each view
+emphasizes different evidence.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Plot</th>
+<th>Best question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Design plot</td>
+<td>Where were runs placed?</td>
+</tr>
+<tr class="even">
+<td>Term-correlation plot</td>
+<td>Which model terms are related?</td>
+</tr>
+<tr class="odd">
+<td>Prediction-variance map</td>
+<td>Where are predictions weak?</td>
+</tr>
+<tr class="even">
+<td>Contour</td>
+<td>Where do fitted response levels occur?</td>
+</tr>
+<tr class="odd">
+<td>Heat map</td>
+<td>How does response change over a 2D region?</td>
+</tr>
+<tr class="even">
+<td>3D surface</td>
+<td>What is the overall fitted geometry?</td>
+</tr>
+<tr class="odd">
+<td>Profile</td>
+<td>How does one factor change response conditionally?</td>
+</tr>
+<tr class="even">
+<td>Perturbation</td>
+<td>Which factor directions are locally influential?</td>
+</tr>
+<tr class="odd">
+<td>Slice</td>
+<td>How does a 2D surface change as a third factor is fixed?</td>
+</tr>
+<tr class="even">
+<td>FDS / VDG</td>
+<td>How is precision distributed over the region?</td>
+</tr>
+<tr class="odd">
+<td>Optimum cloud</td>
+<td>How uncertain are factor settings?</td>
+</tr>
+<tr class="even">
+<td>Pareto plot</td>
+<td>What trade-offs exist among responses?</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fit-the-standard-agronomic-example">2. Fit the standard
+agronomic example</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>,<span class="st">&quot;agronomy_rsm_nonorthogonal.csv&quot;</span>,<span class="at">package=</span><span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(p)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat,<span class="st">&quot;Yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span></code></pre></div>
+<h2 id="show-the-design-first">3. Show the design first</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;design&quot;</span>)</span></code></pre></div>
+<p>Observed design points provide essential context for every fitted
+surface. A smooth prediction region can otherwise look more informative
+than the actual data support.</p>
+<h2 id="term-correlation">4. Term correlation</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;term_correlation&quot;</span>)</span></code></pre></div>
+<p>Use this with the numerical audit rather than as a decorative heat
+map.</p>
+<h2 id="contour-plot">5. Contour plot</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;contour&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_points=</span><span class="cn">TRUE</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Always report the fixed third-factor value in the caption.</p>
+<h2 id="heat-map">6. Heat map</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;heatmap&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Useful for communication to readers who find contour geometry
+unfamiliar.</p>
+<h2 id="d-response-surface">7. 3D response surface</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;surface&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive=</span><span class="cn">FALSE</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Interactive Plotly version:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;surface&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive=</span><span class="cn">TRUE</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>3D surfaces are excellent for exploration but can distort slope
+perception. Pair them with contours for precise interpretation.</p>
+<h2 id="prediction-variance-as-a-figure">8. Prediction variance as a
+figure</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;prediction_variance&quot;</span>,<span class="at">x=</span><span class="st">&quot;N&quot;</span>,<span class="at">y=</span><span class="st">&quot;K&quot;</span>)</span></code></pre></div>
+<p>A publication showing an optimum can benefit from a companion
+precision map, especially for non-orthogonal or augmented designs.</p>
+<h2 id="residual-diagnostic-figures">9. Residual diagnostic figures</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;residuals&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;qq&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;leverage&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;cooks&quot;</span>)</span></code></pre></div>
+<p>These belong before the optimization figure in the analytical logic,
+even if they appear in supplementary material in a manuscript.</p>
+<h2 id="profiles">10. Profiles</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>prof_N <span class="ot">&lt;-</span> <span class="fu">rsm_profile</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">factor=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">K=</span><span class="fu">median</span>(dat<span class="sc">$</span>K),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prof_N)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;profile&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">K=</span><span class="fu">median</span>(dat<span class="sc">$</span>K),<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A profile is conditional. State the held-constant settings.</p>
+<h2 id="perturbation">11. Perturbation</h2>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_perturbation</span>(fit)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;perturbation&quot;</span>)</span></code></pre></div>
+<p>Use for local sensitivity around a common reference point. Do not
+call it a global importance ranking.</p>
+<h2 id="sliced-surfaces-for-higher-dimensional-rsm">12. Sliced surfaces
+for higher-dimensional RSM</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>slices <span class="ot">&lt;-</span> <span class="fu">rsm_slices</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">slice_factor=</span><span class="st">&quot;Irrigation&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">values=</span><span class="fu">quantile</span>(dat<span class="sc">$</span>Irrigation,<span class="fu">c</span>(.<span class="dv">25</span>,.<span class="dv">5</span>,.<span class="dv">75</span>)),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">50</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>slices</span></code></pre></div>
+<p>This is the correct visual grammar for a three-factor model: a
+sequence of conditional two-factor surfaces.</p>
+<h2 id="overlaid-constraints">13. Overlaid constraints</h2>
+<p>For multiple responses:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_overlaid_contour(</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   fits=list(fit_yield,fit_quality,fit_disease),</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   constraints=list(</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">#     list(goal=&quot;max&quot;,low=12),</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">#     list(goal=&quot;max&quot;,low=82),</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co">#     list(goal=&quot;min&quot;,high=12)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   ),</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   x=&quot;N&quot;,y=&quot;Irrigation&quot;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div>
+<p>Show the feasible operating region rather than only the selected
+compromise point.</p>
+<h2 id="desirability-surface">14. Desirability surface</h2>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_desirability_surface(</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   fits=list(fit1,fit2),</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   goals=c(&quot;max&quot;,&quot;target&quot;),</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   limits=list(</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#     list(low=10,high=14),</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co">#     list(low=80,target=83,high=85)</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   )</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div>
+<h2 id="pareto-figure">15. Pareto figure</h2>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># p &lt;- rsm_pareto(list(fit1,fit2),c(&quot;max&quot;,&quot;min&quot;),n=10000,seed=901)</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_plot_pareto(p,response_x=&quot;response1&quot;,response_y=&quot;response2&quot;)</span></span></code></pre></div>
+<p>A Pareto plot should highlight non-dominated solutions and label
+response directions clearly.</p>
+<h2 id="optimum-uncertainty-figure">16. Optimum uncertainty figure</h2>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(fit,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,<span class="at">seed=</span><span class="dv">902</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>unc <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_ci</span>(fit,<span class="at">optimum=</span>opt,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">902</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot_optimum_uncertainty</span>(unc,<span class="at">x=</span><span class="st">&quot;N&quot;</span>,<span class="at">y=</span><span class="st">&quot;K&quot;</span>)</span></code></pre></div>
+<p>The cloud communicates coordinate uncertainty more directly than
+three separate interval lines.</p>
+<h2 id="fds-and-vdg-for-design-teaching">17. FDS and VDG for design
+teaching</h2>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;fds&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(fit,<span class="at">type=</span><span class="st">&quot;vdg&quot;</span>)</span></code></pre></div>
+<p>These figures belong to design-quality teaching rather than to
+generic residual diagnostics.</p>
+<h2 id="a-publication-figure-sequence">18. A publication figure
+sequence</h2>
+<p>For a two-factor optimization paper, a coherent figure set can
+be:</p>
+<ol type="1">
+<li>design geometry with observed runs;</li>
+<li>residual/diagnostic panel;</li>
+<li>fitted contour with bounded optimum;</li>
+<li>prediction-variance map;</li>
+<li>optimum uncertainty cloud or near-optimal region;</li>
+<li>biological-versus-economic comparison if costs matter.</li>
+</ol>
+<p>The sequence mirrors the evidence chain.</p>
+<h1 id="part-ii.-shiny-as-an-interactive-teaching-layer">Part II. Shiny
+as an interactive teaching layer</h1>
+<h2 id="launch-the-app">19. Launch the app</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">run_rsm_app</span>()</span></code></pre></div>
+<p>The Shiny interface is optional. The scientific library remains
+usable without it.</p>
+<h2 id="the-gui-is-not-a-second-statistical-engine">20. The GUI is not a
+second statistical engine</h2>
+<p>The design principle is:</p>
+<pre class="text"><code>Shiny controls
+    ↓
+public rsmFlow functions
+    ↓
+standard result objects
+    ↓
+plots / tables / reports</code></pre>
+<p>This keeps script and GUI analyses aligned.</p>
+<h2 id="gui-to-code-bridge-classical-rsm">21. GUI-to-code bridge:
+classical RSM</h2>
+<p>GUI path:</p>
+<pre class="text"><code>Import data
+→ choose response
+→ choose quantitative factors
+→ second-order model
+→ fit</code></pre>
+<p>Equivalent R:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  dat,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">response=</span><span class="st">&quot;Yield&quot;</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors=</span><span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">order=</span><span class="dv">2</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2 id="gui-to-code-bridge-design-audit">22. GUI-to-code bridge: design
+audit</h2>
+<p>Equivalent R:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_design_audit</span>(fit)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_fds</span>(fit)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_vdg</span>(fit)</span></code></pre></div>
+<p>Students should learn to copy the conceptual sequence from the GUI
+into a reproducible script.</p>
+<h2 id="gui-to-code-bridge-optimization">23. GUI-to-code bridge:
+optimization</h2>
+<p>Equivalent R:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(fit,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,<span class="at">seed=</span><span class="dv">903</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>unc <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_ci</span>(fit,<span class="at">optimum=</span>opt,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">903</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>near <span class="ot">&lt;-</span> <span class="fu">rsm_near_optimal</span>(fit,<span class="at">optimum=</span>opt,<span class="at">tolerance=</span>.<span class="dv">05</span>,<span class="at">seed=</span><span class="dv">903</span>)</span></code></pre></div>
+<h2 id="gui-to-code-bridge-glm">24. GUI-to-code bridge: GLM</h2>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_glm &lt;- rsm_glm_fit(</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   count_data,&quot;Count&quot;,c(&quot;Dose&quot;,&quot;Time&quot;),family=poisson()</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_glm_diagnostics(fit_glm)</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_optimize(fit_glm,goal=&quot;min&quot;,scale=&quot;response&quot;)</span></span></code></pre></div>
+<h2 id="gui-to-code-bridge-nonlinear-model">25. GUI-to-code bridge:
+nonlinear model</h2>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_nl &lt;- rsm_nonlinear_fit(</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   data,&quot;Yield&quot;,c(&quot;N&quot;,&quot;P&quot;),</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   model=&quot;mitscherlich2_product&quot;,</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   start=&quot;ga&quot;,seed=904</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div>
+<h2 id="teaching-sequence-for-beginners">26. Teaching sequence for
+beginners</h2>
+<p>A useful laboratory class can follow:</p>
+<h3 id="stage-1-inspect-the-runs">Stage 1: inspect the runs</h3>
+<p>Students identify response, factors, units, bounds, center points,
+and replication.</p>
+<h3 id="stage-2-fit-but-do-not-optimize">Stage 2: fit but do not
+optimize</h3>
+<p>Students fit FO/SO models and inspect residuals.</p>
+<h3 id="stage-3-understand-geometry">Stage 3: understand geometry</h3>
+<p>Students classify maximum/minimum/saddle/ridge examples.</p>
+<h3 id="stage-4-bounded-decision">Stage 4: bounded decision</h3>
+<p>Students compare stationary and bounded optima.</p>
+<h3 id="stage-5-uncertainty">Stage 5: uncertainty</h3>
+<p>Students inspect an optimum cloud and near-optimal zone.</p>
+<h3 id="stage-6-write-the-r-script-equivalent">Stage 6: write the R
+script equivalent</h3>
+<p>The GUI becomes a conceptual scaffold rather than a black box.</p>
+<h2 id="teaching-sequence-for-advanced-users">27. Teaching sequence for
+advanced users</h2>
+<ol type="1">
+<li>Audit a deliberately non-orthogonal design.</li>
+<li>Compare prediction variance, FDS, and VDG.</li>
+<li>Compare Gaussian RSM with GLM/nonlinear alternatives.</li>
+<li>Freeze seeds and compare optimizers.</li>
+<li>Build a desirability compromise and Pareto front.</li>
+<li>Compare classical RSM with a GP/GAM surrogate.</li>
+<li>Propose a Bayesian-optimization run without fabricating its
+response.</li>
+<li>Produce a scientific report with explicit limitations.</li>
+</ol>
+<h2 id="use-rsm_explain-as-a-teaching-aid">28. Use
+<code>rsm_explain()</code> as a teaching aid</h2>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_explain</span>(fit)</span></code></pre></div>
+<p>Use explanatory output to support interpretation, not to replace
+statistical reasoning.</p>
+<h2 id="figure-interpretation-prompts-for-students">29. Figure
+interpretation prompts for students</h2>
+<p>For every contour plot ask:</p>
+<ul>
+<li>Where are the observed points?</li>
+<li>Which region is interpolated?</li>
+<li>Is the apparent optimum inside the design?</li>
+<li>Is the response flat in any direction?</li>
+<li>How would prediction variance change the recommendation?</li>
+</ul>
+<p>For every uncertainty cloud ask:</p>
+<ul>
+<li>Is uncertainty symmetric?</li>
+<li>Is it truncated by bounds?</li>
+<li>Would multiple settings be practically equivalent?</li>
+</ul>
+<p>For every Pareto plot ask:</p>
+<ul>
+<li>Which responses conflict?</li>
+<li>Which solutions are dominated?</li>
+<li>What additional value judgment is required to choose one point?</li>
+</ul>
+<h2 id="communication-principles">30. Communication principles</h2>
+<ol type="1">
+<li>Keep natural units on final axes whenever possible.</li>
+<li>Show observed points with fitted surfaces.</li>
+<li>State fixed factor values on slices.</li>
+<li>Distinguish response and link scales.</li>
+<li>Label boundary optima explicitly.</li>
+<li>Report uncertainty around decisions.</li>
+<li>Avoid decorative 3D figures when a contour communicates the result
+more precisely.</li>
+<li>Use color plus shape/line type when accessibility matters.</li>
+</ol>
+<h2 id="common-mistakes">31. Common mistakes</h2>
+<ol type="1">
+<li>Showing a surface without observed points.</li>
+<li>Omitting the fixed third-factor value.</li>
+<li>Using interactive graphics as the only reproducible record.</li>
+<li>Teaching the GUI without teaching the equivalent R function.</li>
+<li>Calling an optimum cloud a confidence ellipse without checking the
+underlying method.</li>
+<li>Using a Pareto plot without explaining dominance.</li>
+<li>Hiding diagnostic warnings because the final contour looks
+smooth.</li>
+</ol>
+<h2 id="where-to-go-next">32. Where to go next</h2>
+<p>Continue to <strong>Validation, Reproducibility, and Method
+Selection</strong> before treating a model or interface workflow as
+release-ready scientific software.</p>
+</body>
+</html>

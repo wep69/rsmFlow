@@ -3,7 +3,9 @@
 rsm_desirability <- function(y, goal = c("max", "min", "target", "interval"),
                              low, high, target = NULL, weight = 1) {
   goal <- match.arg(goal)
-  if (high <= low) .rf_stop("high must be greater than low.")
+  if (length(low) != 1L || length(high) != 1L || any(!is.finite(c(low, high))) || high <= low) .rf_stop("Require finite scalar limits with high > low.")
+  if (!(length(weight) == 1L || (goal == "target" && length(weight) == 2L)) || any(!is.finite(weight)) || any(weight <= 0)) .rf_stop("weight must be finite and positive.")
+  if (any(!is.finite(y))) .rf_stop("Response predictions must be finite.")
   y <- as.numeric(y)
   d <- numeric(length(y))
   if (goal == "max") {
@@ -15,10 +17,10 @@ rsm_desirability <- function(y, goal = c("max", "min", "target", "interval"),
     mid <- y > low & y < high
     d[mid] <- ((high-y[mid])/(high-low))^weight
   } else if (goal == "target") {
-    if (is.null(target) || target <= low || target >= high) .rf_stop("target must lie strictly between low and high.")
+    if (length(target) != 1L || !is.finite(target) || target <= low || target >= high) .rf_stop("target must lie strictly between low and high.")
     left <- y > low & y <= target; right <- y > target & y < high
-    d[left] <- ((y[left]-low)/(target-low))^weight
-    d[right] <- ((high-y[right])/(high-target))^weight
+    d[left] <- ((y[left]-low)/(target-low))^weight[1L]
+    d[right] <- ((high-y[right])/(high-target))^weight[length(weight)]
     d[y == target] <- 1
   } else {
     d[y >= low & y <= high] <- 1
@@ -29,7 +31,7 @@ rsm_desirability <- function(y, goal = c("max", "min", "target", "interval"),
 #' Multiple-response optimization by desirability or Pareto search
 #' @export
 rsm_multiopt <- function(fits, goals, limits,
-                         method = c("desirability", "pareto", "weighted", "distance", "epsilon"),
+                         method = c("desirability", "pareto", "weighted", "distance", "epsilon", "quadratic_loss"),
                          importance = NULL, optimizer = c("GA", "L-BFGS-B"), seed = 123,
                          sample_n = 5000, primary = 1, epsilon = NULL) {
   method <- match.arg(method); optimizer <- match.arg(optimizer)
@@ -48,7 +50,7 @@ rsm_multiopt <- function(fits, goals, limits,
   if (is.null(importance)) importance <- rep(1, length(fits))
   if (length(importance) != length(fits) || any(!is.finite(importance)) || any(importance < 0) || sum(importance) <= 0)
     .rf_stop("importance must contain non-negative finite weights with positive total weight.")
-  b <- fits[[1]]$bounds
+  b <- .rf_common_bounds(fits)
 
   pred_all <- function(x) vapply(fits, function(f) .rf_predict_scalar(f, x), numeric(1))
   utility_one <- function(y, goal, lim) {
@@ -69,8 +71,7 @@ rsm_multiopt <- function(fits, goals, limits,
       rsm_desirability(ys[i], goal = goals[[i]], low = lim$low, high = lim$high,
                        target = lim$target %||% NULL, weight = lim$shape %||% 1)
     }, numeric(1))
-    if (any(ds <= 0)) return(0)
-    exp(sum(importance * log(ds))/sum(importance))
+    .rf_global_desirability(ds, importance)
   }
   weighted_score <- function(x) {
     ys <- pred_all(x)
@@ -81,6 +82,17 @@ rsm_multiopt <- function(fits, goals, limits,
     ys <- pred_all(x)
     u <- vapply(seq_along(fits), function(i) utility_one(ys[i], goals[[i]], limits[[i]]), numeric(1))
     -sqrt(sum(importance*(1-u)^2)/sum(importance))
+  }
+  loss_score <- function(x) {
+    ys <- pred_all(x)
+    loss <- vapply(seq_along(fits), function(i) {
+      lim <- limits[[i]]; y <- ys[i]; lo <- lim$low; hi <- lim$high
+      delta <- switch(goals[i], max=max(0,hi-y)/(hi-lo), min=max(0,y-lo)/(hi-lo),
+        target={tar <- lim$target; if(length(tar)!=1L || !is.finite(tar) || tar<=lo || tar>=hi) .rf_stop("Invalid target limits."); abs(y-tar)/(if(y<=tar) tar-lo else hi-tar)},
+        interval=max(0,lo-y,y-hi)/(hi-lo))
+      delta^2
+    },numeric(1))
+    -sum(importance*loss)/sum(importance)
   }
   epsilon_score <- function(x) {
     ys <- pred_all(x)
@@ -96,7 +108,7 @@ rsm_multiopt <- function(fits, goals, limits,
     if (any(!goals %in% c("max", "min"))) .rf_stop("Pareto search currently requires each goal to be 'max' or 'min'. Transform target/interval responses to utilities before Pareto analysis.")
     return(rsm_pareto(fits, goals = goals, n = sample_n, engine = if (optimizer=="GA") "NSGA2" else "sample", seed = seed))
   }
-  score <- switch(method, desirability=dscore, weighted=weighted_score, distance=distance_score, epsilon=epsilon_score)
+  score <- switch(method, desirability=dscore, weighted=weighted_score, distance=distance_score, epsilon=epsilon_score, quadratic_loss=loss_score)
 
   set.seed(seed)
   if (optimizer == "GA" && !requireNamespace("GA", quietly = TRUE)) {
@@ -114,6 +126,8 @@ rsm_multiopt <- function(fits, goals, limits,
     x <- op$par
   }
   preds <- pred_all(x)
+  if (method == "epsilon" && score(x) <= -1e99) .rf_stop("No feasible epsilon solution found; this is not proof of infeasibility.")
+  if (method == "desirability" && score(x) == 0) .rf_warn("No positive-desirability solution found; inspect limits and search coverage.")
   list(solution = setNames(x, factors), predictions = preds, objective = score(x),
        method = paste(method, optimizer, sep = "+"), primary=primary)
 }
@@ -124,7 +138,7 @@ rsm_pareto <- function(fits, goals, n = 5000, engine = c("sample","NSGA2"), seed
   engine <- match.arg(engine)
   if (length(fits) != length(goals)) .rf_stop("goals must match fits.")
   if (any(!goals %in% c("max", "min"))) .rf_stop("rsm_pareto() supports only max/min objectives; convert target/interval goals to utility models first.")
-  factors <- fits[[1]]$factors; b <- fits[[1]]$bounds
+  factors <- fits[[1]]$factors; b <- .rf_common_bounds(fits)
   set.seed(seed)
   if (engine == "NSGA2") {
     if (!requireNamespace("mco", quietly=TRUE)) {

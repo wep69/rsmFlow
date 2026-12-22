@@ -1,0 +1,57 @@
+---
+title: "rsmFlow: Joint response decisions and bootstrap"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rsmFlow: Joint response decisions and bootstrap}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE, eval=TRUE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, dpi=120, eval=FALSE, error=FALSE)
+```
+
+**Development version 0.99.1.9000.** Main examples are configured to execute in R; results are not yet runtime-certified. Optional extended recipes are explicitly disabled by default.
+
+## Joint response fitting and dependence
+
+**Learning objective.** Analyze paired yield and quality measured on the same hypothetical plots. Common complete cases preserve alignment of the responses. Correlation of fitted residuals describes within-sample dependence; cross-validated errors characterize prediction errors and can differ. Neither proves a causal relationship. Goals, limits and weights are decision inputs [@DerringerSuich1980].
+
+```{r current-09, eval=TRUE}
+library(rsmFlow)
+set.seed(101)
+d <- expand.grid(N=c(0,25,50,75,100), P=c(0,12.5,25,37.5,50), rep=1:2)
+d$a <- with(d, 10-((N-60)/50)^2-((P-20)/25)^2) + rnorm(nrow(d),0,.08)
+d$b <- with(d, 8-((N-30)/50)^2-((P-40)/25)^2) + rnorm(nrow(d),0,.08)
+f <- rsm_fit_polynomial(d,'a',c('N','P'),coding='auto',select=FALSE)
+m <- rsm_fit_many(d,c('a','b'),c('N','P'),coding='auto',select=FALSE,sample_policy='common')
+g <- c(a='max',b='max')
+L <- list(a=list(low=6,high=10),b=list(low=4,high=8))
+contract <- rsm_multi_contract(m)
+contract$row_overlap
+rsm_predict_many(m,data.frame(N=c(40,60),P=c(20,35)),interval='confidence')$predictions
+cv <- rsm_cv_many(m,folds=5,selection='fixed',seed=109)
+cv$fold_status
+rsm_multi_summary(m,cv=cv)
+rsm_response_dependence(m,sample='common')$matrices
+rsm_response_dependence(m,sample='common',cv=cv)$matrices
+s <- rsm_multi_compare(m,g,L,grid_n=7,region='hull')
+s$solutions
+b <- rsm_bootstrap_many(m,g,L,B=39,method='residual',seed=109,workers=1,
+                        search_args=list(region='hull',grid_n=5))
+b$intervals
+table(b$status)
+b$B_complete
+```
+In joint residual resampling, entire error vectors are resampled, preserving the observed cross-response alignment. Parametric resampling uses a plug-in covariance; its Gaussian, independence and homoscedastic assumptions require assessment. Pairs may change the experimental design. The fitted formulas remain fixed. Separate response samples or pairwise covariance may not meet the joint bootstrap contract; inspect common-case counts and positive-semidefinite status. With `workers=2`, use the same installed version on PSOCK workers and validate equality locally before relying on parallel results.
+
+These are marginal percentile intervals; a small B is illustrative, not confirmatory. Report unavailable coordinates, failures and the probability of zero desirability. Use chapter 05 for sensitivity of goals and chapter 10 for visualization. Never interpret sampled Pareto points as statistically distinct treatment groups.
+
+**Síntese em português.** Preservar o emparelhamento das respostas e reamostrar vetores de resíduos. Distinguir dependência residual e preditiva, e informar intervalos marginais e réplicas inválidas.
+
+```{r session-record, eval=TRUE}
+sessionInfo()
+```
+
+## References

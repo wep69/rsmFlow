@@ -39,6 +39,8 @@ rsm_fit <- function(data, response, factors, order = 2, block = NULL,
                              bounds=bounds, weights=weights, ...))
   }
   estimator <- match.arg(estimator)
+  if (is.null(coding)) coding <- attr(data,"rsmFlow_coding")
+  if (!is.null(coding)) coding <- .rf_validate_coding(coding,factors)
   if (!is.data.frame(data)) data <- as.data.frame(data)
   if (!response %in% names(data)) .rf_stop("Response column not found: ", response)
   if (!is.numeric(data[[response]])) .rf_stop("Response must be numeric.")
@@ -65,9 +67,12 @@ rsm_fit <- function(data, response, factors, order = 2, block = NULL,
     model <- stats::lm(formula, data = data, weights = weights, na.action = na.action, model = TRUE, x = TRUE, y = TRUE)
   }
 
-  b <- .rf_bounds(model$model, factors, bounds)
+  used <- match(rownames(model$model), rownames(data))
+  if (anyNA(used)) .rf_stop("Cannot identify fitted rows.")
+  fit_data <- data[used, , drop=FALSE]
+  b <- .rf_bounds(fit_data, factors, bounds)
   out <- list(
-    call = match.call(), data = model$model, response = response, factors = factors,
+    call = match.call(), data = fit_data, response = response, factors = factors,
     order = as.integer(order), block = block, estimator = estimator, model = model,
     formula = formula, bounds = b, coding = coding, variance_model = variance_model,
     hierarchy = TRUE, created = Sys.time()
@@ -94,47 +99,40 @@ predict.rsmFlow_fit <- function(object, newdata = NULL, se.fit = FALSE, interval
   if (object$estimator != "ols") .rf_stop("Formal lack-of-fit decomposition is implemented for OLS fits.")
   if (!is.null(object$model$weights)) return(list(available = FALSE, reason = "Formal pure-error/lack-of-fit decomposition is not reported for weighted least-squares fits."))
   dat <- object$data
-  # Cell identity is defined only by quantitative factor settings. Significant
-  # digits avoid trivial floating-point differences from splitting nominally
-  # identical design points.
-  key_parts <- lapply(dat[object$factors], function(z) signif(z, 12))
-  key <- do.call(paste, c(key_parts, sep = "\r"))
-  dat$.rsmFlow_cell <- factor(key)
-
-  # The reference model represents one mean per distinct design point while
-  # preserving the same additive blocking structure as the response-surface fit.
-  rhs <- if (is.null(object$block)) ".rsmFlow_cell" else paste0("`", object$block, "` + .rsmFlow_cell")
-  f_full <- stats::as.formula(paste0("`", object$response, "` ~ ", rhs))
-  full <- stats::lm(f_full, data = dat)
-
-  ss_pe <- sum(stats::residuals(full)^2)
-  df_pe <- stats::df.residual(full)
-  ss_res <- sum(stats::residuals(object$model)^2)
-  df_res <- stats::df.residual(object$model)
-  df_lof <- df_res - df_pe
-  ss_lof <- ss_res - ss_pe
-
-  if (df_pe <= 0L) {
-    return(list(available = FALSE, reason = "No residual degrees of freedom remain in the replicated cell-means reference model; pure error is not estimable."))
-  }
-  if (df_lof <= 0L) {
-    return(list(available = FALSE, reason = "The response-surface model has no degrees of freedom beyond pure error for a lack-of-fit test."))
-  }
-  # Numerical roundoff can make an exactly nested difference slightly negative.
-  if (ss_lof < 0 && abs(ss_lof) <= 1e-8 * max(1, ss_res, ss_pe)) ss_lof <- 0
-  if (ss_lof < 0) .rf_stop("The pure-error reference model is not numerically nested in the fitted response-surface model. Inspect missing values, weights, or model specification.")
-
-  ms_pe <- ss_pe / df_pe
-  ms_lof <- ss_lof / df_lof
-  F <- ms_lof / ms_pe
-  p <- stats::pf(F, df_lof, df_pe, lower.tail = FALSE)
-  list(
-    available = TRUE,
-    pure_error = c(SS = ss_pe, df = df_pe, MS = ms_pe),
-    lack_of_fit = c(SS = ss_lof, df = df_lof, MS = ms_lof, F = F, p.value = p),
-    residual = c(SS = ss_res, df = df_res),
-    reference = if (is.null(object$block)) "cell-means" else "block + cell-means"
-  )
+  X <- stats::model.matrix(object$model)
+  y <- stats::model.response(stats::model.frame(object$model))
+  if(nrow(dat)!=length(y) || !identical(rownames(dat),rownames(X)) || any(!is.finite(y)) || any(!is.finite(X))) .rf_stop("Fit rows are not aligned or finite.")
+  # Exact binary numeric identity; do not silently merge nearby treatments.
+  key <- .rf_condition_key(dat,object$factors)
+  cell <- match(key,unique(key)); ncell <- length(unique(cell))
+  C <- outer(cell,seq_len(ncell),`==`)*1
+  B <- if(is.null(object$block)) matrix(numeric(),nrow(dat),0L) else stats::model.matrix(~b,data=data.frame(b=factor(dat[[object$block]])))
+  reference <- cbind(C,B)
+  fit <- stats::lm.fit(reference,y)
+  # Verify column-space inclusion, not just nonnegative SS difference.
+  projected <- qr.resid(fit$qr,X)
+  ratios <- sqrt(colSums(projected^2))/pmax(sqrt(colSums(X^2)),.Machine$double.xmin)
+  if(any(!is.finite(ratios)) || any(ratios>1e-7)) .rf_stop("Cell-means reference is not nested with the fitted model.")
+  ss_pe <- sum(fit$residuals^2); df_pe <- length(y)-fit$rank
+  ss_res <- sum(stats::residuals(object$model)^2); df_res <- stats::df.residual(object$model)
+  df_lof <- df_res-df_pe; ss_lof <- ss_res-ss_pe
+  tolerance <- 1e-8*max(ss_res,ss_pe,sum((y-mean(y))^2)*.Machine$double.eps,.Machine$double.xmin)
+  if(ss_lof< -tolerance || df_lof<0) .rf_stop("Non-nested residual decomposition; inspect model and cell identity.")
+  ss_lof <- max(0,ss_lof)
+  ms_pe <- if(df_pe>0) ss_pe/df_pe else NA_real_
+  ms_lof <- if(df_lof>0) ss_lof/df_lof else NA_real_
+  available <- df_pe>0 && df_lof>0
+  zero_pe <- available && ss_pe <= sum((y-mean(y))^2)*.Machine$double.eps^2*100
+  F <- if(available && !zero_pe) ms_lof/ms_pe else NA_real_
+  p <- if(!is.na(F)) stats::pf(F,df_lof,df_pe,lower.tail=FALSE) else NA_real_
+  list(available=available, test_available=available && !zero_pe,
+    reason=if(df_pe<=0) "No pure-error degrees of freedom." else if(df_lof<=0) "No lack-of-fit degrees of freedom." else if(zero_pe) "Pure error is numerically zero; ordinary F inference is not reliable." else NULL,
+    pure_error=c(SS=ss_pe,df=df_pe,MS=ms_pe),
+    lack_of_fit=c(SS=ss_lof,df=df_lof,MS=ms_lof,F=F,p.value=p),
+    residual=c(SS=ss_res,df=df_res),unique_settings=ncell,reference_rank=fit$rank,
+    reference=if(is.null(object$block)) "cell-means" else "block + cell-means",
+    cell_rule="exact numeric settings; pre-harmonize nominal levels explicitly if required",
+    note=if(is.null(object$block)) "Independent homoscedastic errors assumed." else "Additive fixed blocks: reference residual may include block-by-setting interaction; not necessarily within-block replication error.")
 }
 
 #' General model diagnostics for response-surface fits
@@ -146,8 +144,10 @@ predict.rsmFlow_fit <- function(object, newdata = NULL, se.fit = FALSE, interval
   X0 <- X[, colnames(X) != "(Intercept)", drop = FALSE]
   vif <- if (ncol(X0) > 1L) vapply(seq_len(ncol(X0)), function(j) {
     z <- X0[, j]; rest <- X0[, -j, drop = FALSE]
-    R2 <- summary(stats::lm(z ~ rest))$r.squared
-    if (R2 >= 1) Inf else 1/(1 - R2)
+    mj <- stats::lm(z ~ rest)
+    sst <- sum((z - mean(z))^2)
+    R2 <- if (sst > 0) 1 - sum(stats::residuals(mj)^2) / sst else NA_real_
+    if (!is.finite(R2)) Inf else if (R2 >= 1) Inf else 1/(1 - R2)
   }, numeric(1)) else setNames(1, colnames(X0))
   if (length(vif)) names(vif) <- colnames(X0)
   res <- stats::residuals(m)
@@ -158,6 +158,13 @@ predict.rsmFlow_fit <- function(object, newdata = NULL, se.fit = FALSE, interval
   Xs0 <- scale(X0)
   Xs0 <- Xs0[, apply(Xs0, 2, function(z) all(is.finite(z))), drop = FALSE]
   Xsfull <- cbind(`(Intercept)` = 1, Xs0)
+  # Compute R2 directly from residuals to avoid summary.lm warnings for exact fits.
+  y <- if (inherits(m, "lm")) stats::model.response(stats::model.frame(m)) else NULL
+  sst <- if (is.null(y)) NA_real_ else sum((y - mean(y))^2)
+  r2 <- if (!is.na(sst) && sst > 0) 1 - sum(res^2)/sst else NA_real_
+  rdf <- if (inherits(m, "lm")) stats::df.residual(m) else NA_real_
+  df_int <- if (inherits(m, "lm")) as.integer(!is.null(attr(stats::terms(m), "intercept")) && attr(stats::terms(m), "intercept") == 1L) else 0L
+  r2adj <- if (!is.na(r2) && !is.na(rdf) && rdf > 0) 1 - (1 - r2) * (length(y) - df_int) / rdf else NA_real_
   list(
     n = length(res), p = ncol(X), rank = qr(X)$rank,
     condition_number_raw = kappa(X),
@@ -165,8 +172,8 @@ predict.rsmFlow_fit <- function(object, newdata = NULL, se.fit = FALSE, interval
     vif = vif, residuals = res, fitted = fit, standardized_residuals = std,
     cooks_distance = cook, leverage = lev,
     rmse = sqrt(mean(res^2)), mae = mean(abs(res)),
-    r_squared = if (inherits(m, "lm")) summary(m)$r.squared else NA_real_,
-    adjusted_r_squared = if (inherits(m, "lm")) summary(m)$adj.r.squared else NA_real_,
+    r_squared = r2,
+    adjusted_r_squared = r2adj,
     lack_of_fit = if (inherits(m, "lm")) rsm_lack_of_fit(object) else list(available = FALSE)
   )
 }

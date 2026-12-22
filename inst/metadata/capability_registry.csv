@@ -51,3 +51,6 @@ advanced_visualization,ggplot2+rsmFlow,1,implemented,Surfaces profiles perturbat
 interactive_graphics,plotly,2,implemented_optional,Interactive surfaces
 shiny_interface,shiny,2,implemented_optional,Thin UI over package API
 mixture_experiments,,excluded,excluded,Deliberately outside package scope
+polynomial_row_audit,rsmFlow,1,implemented_pending_runtime,Complete case policies and original row indices
+hierarchical_selection_audit,rsmFlow,1,implemented_pending_runtime,Strong and weak heredity with candidate trace
+common_response_sample,rsmFlow,1,implemented_pending_runtime,Optional aligned complete cases for multiple responses

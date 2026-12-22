@@ -42,6 +42,8 @@ rsm_design <- function(factors, type = c("ccd", "ccd_circumscribed", "ccd_face",
     }
     .rf_assert_numeric_factors(candidates, factors)
     if (is.null(runs)) runs <- max(2L * length(factors) + 1L, min(nrow(candidates), 3L * length(factors) + 6L))
+    p <- 1L + 2L*length(factors) + choose(length(factors),2L)
+    if (length(runs)!=1L || !is.finite(runs) || runs!=as.integer(runs) || runs<p || runs>nrow(candidates)) .rf_stop("runs must be an integer between the full quadratic parameter count and the candidate count.")
     if (!requireNamespace("AlgDesign", quietly = TRUE)) {
       .rf_warn("Package 'AlgDesign' not installed; using greedy information-based selection instead of AlgDesign::optFederov().")
       tmp <- list(data = candidates[seq_len(min(nrow(candidates), length(factors) + 1L)), , drop = FALSE], factors = factors)
@@ -65,14 +67,15 @@ rsm_design <- function(factors, type = c("ccd", "ccd_circumscribed", "ccd_face",
   candidates$.y <- 0
   Xall <- stats::model.matrix(form, candidates)
   p <- ncol(Xall)
-  sel <- unique(c(seq_len(min(p, nrow(candidates))), sample(seq_len(nrow(candidates)), min(p, nrow(candidates)))))
-  sel <- sel[seq_len(min(length(sel), runs))]
+  if(qr(Xall)$rank<p) .rf_stop("Candidate set cannot estimate the full quadratic model.")
+  sel <- qr(t(Xall), LAPACK=TRUE)$pivot[seq_len(p)]
+  moment <- crossprod(Xall)/nrow(Xall)
   while (length(sel) < runs) {
     rem <- setdiff(seq_len(nrow(candidates)), sel)
     scores <- vapply(rem, function(i) {
       X <- Xall[c(sel, i), , drop = FALSE]
       XtX <- crossprod(X) + diag(1e-10, ncol(X))
-      if (objective == "D") as.numeric(determinant(XtX, logarithm = TRUE)$modulus) else -sum(diag(solve(XtX)))
+      if (objective == "D") as.numeric(determinant(XtX, logarithm = TRUE)$modulus) else -sum(solve(XtX)*moment)
     }, numeric(1))
     sel <- c(sel, rem[which.max(scores)])
   }
@@ -82,23 +85,34 @@ rsm_design <- function(factors, type = c("ccd", "ccd_circumscribed", "ccd_face",
 #' Code quantitative factors to centered/scaled coordinates
 #' @export
 rsm_code <- function(data, factors, center = NULL, scale = NULL) {
-  .rf_assert_numeric_factors(data, factors)
-  if (is.null(center)) center <- vapply(data[factors], function(x) mean(range(x, na.rm = TRUE)), numeric(1))
-  if (is.null(scale)) scale <- vapply(data[factors], function(x) diff(range(x, na.rm = TRUE))/2, numeric(1))
-  if (any(scale == 0)) .rf_stop("Cannot code a factor with zero range.")
+  .rf_factor_contract(data,factors)
+  if(!is.null(attr(data,"rsmFlow_coding"))) .rf_stop("Data already carry coding metadata; decode before recoding.")
+  if (is.null(center)) center <- vapply(data[factors], function(x) {if(!any(is.finite(x))) .rf_stop("Factor has no finite values."); z<-range(x[is.finite(x)]); z[1]/2+z[2]/2}, numeric(1))
+  if (is.null(scale)) scale <- vapply(data[factors], function(x) {if(!any(is.finite(x))) .rf_stop("Factor has no finite values."); z<-range(x[is.finite(x)]); z[2]/2-z[1]/2}, numeric(1))
+  coding <- .rf_validate_coding(list(center=center,scale=scale),factors)
   out <- data
-  for (j in seq_along(factors)) out[[factors[j]]] <- (data[[factors[j]]] - center[j]) / scale[j]
-  attr(out, "rsmFlow_coding") <- list(center = setNames(center, factors), scale = setNames(scale, factors))
+  for(j in factors) {
+    out[[j]] <- (data[[j]]-coding$center[j])/coding$scale[j]
+    if(any(is.finite(data[[j]]) & !is.finite(out[[j]]))) .rf_stop("Coding overflow: ",j)
+  }
+  attr(out,"rsmFlow_coding") <- coding
   out
 }
 
 #' Decode coded factors to natural units
 #' @export
 rsm_decode <- function(data, coding) {
-  if (is.null(coding$center) || is.null(coding$scale)) .rf_stop("coding must contain center and scale.")
+  if(!is.list(coding)) .rf_stop("coding must be a list.")
   factors <- names(coding$center)
+  .rf_factor_contract(data,factors)
+  coding <- .rf_validate_coding(coding,factors)
+  if(!is.null(attr(data,"rsmFlow_coding")) && !identical(.rf_validate_coding(attr(data,"rsmFlow_coding"),factors),coding)) .rf_stop("Coding metadata do not match the supplied decoder.")
   out <- data
-  for (j in factors) out[[j]] <- data[[j]] * coding$scale[[j]] + coding$center[[j]]
+  for(j in factors) {
+    out[[j]] <- data[[j]]*coding$scale[j]+coding$center[j]
+    if(any(is.finite(data[[j]]) & !is.finite(out[[j]]))) .rf_stop("Decoding overflow: ",j)
+  }
+  attr(out,"rsmFlow_coding") <- NULL
   out
 }
 

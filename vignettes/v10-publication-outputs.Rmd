@@ -1,0 +1,73 @@
+---
+title: "rsmFlow: Publication figures and scientific tables"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rsmFlow: Publication figures and scientific tables}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE, eval=TRUE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, dpi=120, eval=FALSE, error=FALSE)
+```
+
+**Development version 0.99.1.9000.** Main examples are configured to execute in R; results are not yet runtime-certified. Optional extended recipes are explicitly disabled by default.
+
+## Publication tables and graphics
+
+**Learning objective.** Prepare bilingual figures and editable tables from the simulated yield and quality fits, without changing original numeric results. Label dose axes in kg/ha and response units in captions. No output files are written in the package directory. Optional devices and exporters are identified explicitly.
+
+```{r current-10, eval=TRUE}
+library(rsmFlow)
+set.seed(101)
+d <- expand.grid(N=c(0,25,50,75,100), P=c(0,12.5,25,37.5,50), rep=1:2)
+d$a <- with(d, 10-((N-60)/50)^2-((P-20)/25)^2) + rnorm(nrow(d),0,.08)
+d$b <- with(d, 8-((N-30)/50)^2-((P-40)/25)^2) + rnorm(nrow(d),0,.08)
+f <- rsm_fit_polynomial(d,'a',c('N','P'),coding='auto',select=FALSE)
+m <- rsm_fit_many(d,c('a','b'),c('N','P'),coding='auto',select=FALSE,sample_policy='common')
+g <- c(a='max',b='max')
+L <- list(a=list(low=6,high=10),b=list(low=4,high=8))
+s <- rsm_multi_compare(m,g,L,grid_n=7,region='box')
+ms <- rsm_multi_sensitivity(m,list(equal=list(goals=g,limits=L,grid_n=7,region='box'),
+  yield=list(goals=g,limits=L,importance=c(a=3,b=1),grid_n=7,region='box')))
+es <- rsm_economic_sensitivity(f,c(800,1000,1200),c(N=3,P=2))
+b <- rsm_bootstrap_many(m,g,L,B=39,seed=110,search_args=list(grid_n=5,region='box'))
+designs <- list(CCF=rsm_classical_design(c('x','z'),'ccf'))
+disp <- rsm_design_dispersion(designs,c('x','z'),samples=200,directions=100)
+reports <- rsm_report_tables(f,'fit',language='pt')
+names(reports)
+tab <- rsm_scientific_table(data.frame(term=c('N','P'),estimate=c(1.23456,.07654),
+                                    p_value=c(.00001,.0712)),title='Illustrative display',language='pt')
+knitr::kable(tab$display)
+tab$raw
+if (requireNamespace('ggplot2',quietly=TRUE) && packageVersion('ggplot2') >= '3.4.0') {
+  p <- rsm_plot_multiobjective(s,'pareto',language='en')
+  print(p + rsm_publication_theme())
+  print(rsm_plot_multiobjective(s,'desirability',language='pt'))
+  print(rsm_plot_multi_sensitivity(ms,language='pt'))
+  print(rsm_plot_economic_sensitivity(es,language='en'))
+  print(rsm_plot_bootstrap(b,statistics='opt_N',language='pt'))
+  print(rsm_plot_design_dispersion(disp,'FDS','en'))
+} else message('ggplot2 >= 3.4.0 unavailable: figures not produced.')
+```
+
+```{r export-optional, eval=FALSE}
+out <- tempfile('rsm-publication-'); dir.create(out)
+rsm_export_table(tab,file.path(out,'example.tex'))
+if (requireNamespace('officer',quietly=TRUE) && requireNamespace('flextable',quietly=TRUE))
+  rsm_export_table(tab,file.path(out,'example.docx'))
+if (requireNamespace('openxlsx',quietly=TRUE))
+  rsm_export_table(tab,file.path(out,'example.xlsx'))
+if (exists('p')) for (ext in c('pdf','png','tiff'))
+  rsm_save_figure(p,file.path(out,paste0('pareto.',ext)),width=7,height=5,dpi=600)
+list.files(out)
+```
+The p-value display uses a threshold rather than rounding a small probability to zero. The Excel export keeps display and raw sheets; Word tables are editable, and TeX output is a fragment requiring compilation. Split wide tables before publication. A Pareto projection preserves original membership, even when a point appears dominated in two axes. The bootstrap plot uses available marginal intervals and never imputes missing endpoints. Static 3D export and visual verification of actual R exports are pending. Use `scripts/AUDIT_PHASE08.R` for the separate graphical/export gate.
+
+**Síntese em português.** Manter dados numéricos originais separados da apresentação. Exportar tabelas e gráficos com unidades e notas; conferir visualmente arquivos e não substituir intervalos indisponíveis.
+
+```{r session-record, eval=TRUE}
+sessionInfo()
+```
+

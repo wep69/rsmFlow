@@ -1,0 +1,18 @@
+{
+  "vignettes": 12,
+  "revised": 9,
+  "new": 3,
+  "exports": 116,
+  "with_mention": 116,
+  "owner_noncomment_call": 116,
+  "owner_main_call": 69,
+  "any_main_call": 70,
+  "main_chunks_including_session": 25,
+  "all_chunks": 306,
+  "bibliography_keys": 11,
+  "unresolved_citation_keys": [],
+  "unused_keys": [],
+  "unknown_public_call_names": [],
+  "portal_links_checked": 132,
+  "R_runtime": "NOT RUN"
+}

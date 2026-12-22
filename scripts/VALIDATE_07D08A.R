@@ -1,0 +1,15 @@
+library(rsmFlow)
+stopifnot(packageVersion('rsmFlow') >= '0.9.0.9000')
+f <- c('x','z','w'); designs <- list(CCF=rsm_classical_design(f,'ccf'),CCI=rsm_classical_design(f,'cci'),BBD=rsm_classical_design(f,'bbd'))
+a <- rsm_design_dispersion(designs,f,samples=1000,directions=500)
+stopifnot(all(a$status$status=='ok'),all(a$radial$maximum[a$radial$kind=='DVDG' & a$radial$radius==0]==0))
+print(lapply(designs,function(d) rsm_design_run_loss(d,f,losses=2)$summary))
+for(cr in c('D','I')) print(rsm_design_exchange(expand.grid(x=-1:1,z=-1:1,w=-1:1),f,18,criterion=cr,starts=2,max_iter=3)$starts)
+if(!requireNamespace('ggplot2',quietly=TRUE)) stop('Install ggplot2 for graphics gate.')
+out <- file.path(getwd(),'validation','07D08A'); dir.create(out,recursive=TRUE,showWarnings=FALSE)
+for(k in c('FDS','DFDS','VDG','DVDG')) for(lang in c('pt','en')) {
+ p <- rsm_plot_design_dispersion(a,k,lang)
+ for(ext in c('pdf','png','tiff')) rsm_save_figure(p,file.path(out,paste0(k,'_',lang,'.',ext)),width=6,height=4,dpi=300,overwrite=TRUE)
+}
+if(requireNamespace('plotly',quietly=TRUE)) for(k in c('FDS','DFDS','VDG','DVDG')) stopifnot(inherits(rsm_plot_design_dispersion(a,k,interactive=TRUE),'plotly'))
+cat('07D–08A validator completed; visually inspect exported files.\n')

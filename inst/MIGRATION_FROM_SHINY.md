@@ -22,3 +22,7 @@ The package does not source Shiny modules from the scientific core. Statistical 
 ## Provenance
 
 The original files remain the user's source material and are not duplicated in the distributable package snapshot. This document records the migration decisions without making the original Shiny code part of the installed scientific library.
+
+## 10D modernization
+
+The 0.2.0-era package app has been preserved byte-for-byte at `inst/shiny-legacy/app.R`. The new `inst/shiny/app.R` is still an optional orchestration layer over the statistical API. Use `run_rsm_app(legacy = TRUE)` for GLM, nonlinear and Tier 3. Runtime and browser checks are pending.

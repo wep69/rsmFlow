@@ -1,0 +1,32 @@
+# Run after installing the exact source snapshot, from its root directory.
+main <- function() {
+  root <- normalizePath(getwd(),mustWork=TRUE)
+  d <- read.dcf(file.path(root,'DESCRIPTION'))
+  if(d[1,'Package']!='rsmFlow' || !requireNamespace('rsmFlow',quietly=TRUE) ||
+     as.character(utils::packageVersion('rsmFlow'))!=d[1,'Version']) stop('Install the exact snapshot first.')
+  src <- file.path(root,'docs','10C','exemplo_manual.R')
+  invisible(parse(file=src))
+  out <- tempfile('materials10c-',tmpdir=file.path(root,'validation'))
+  if(!dir.create(out,recursive=TRUE)) stop('Cannot create evidence directory.')
+  out <- normalizePath(out,mustWork=TRUE)
+  old <- Sys.getenv('RSMFLOW_MANUAL_OUT',unset=NA_character_)
+  libs <- Sys.getenv('R_LIBS',unset=NA_character_)
+  on.exit({if(is.na(old)) Sys.unsetenv('RSMFLOW_MANUAL_OUT') else Sys.setenv(RSMFLOW_MANUAL_OUT=old)
+           if(is.na(libs)) Sys.unsetenv('R_LIBS') else Sys.setenv(R_LIBS=libs)},add=TRUE)
+  Sys.setenv(RSMFLOW_MANUAL_OUT=out,R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
+  rs <- file.path(R.home('bin'),if(.Platform$OS.type=='windows') 'Rscript.exe' else 'Rscript')
+  log <- file.path(out,'manual.log')
+  status <- system2(rs,c('--vanilla',shQuote(src)),stdout=log,stderr=log)
+  lines <- readLines(log,warn=FALSE)
+  plots <- file.path(out,'rsm-contour.pdf'); tables <- file.path(out,'rsm-table.xlsx')
+  exists_nonempty <- function(p) isTRUE(file.exists(p)&&file.info(p)$size>0)
+  results <- data.frame(exit_code=status,plot=exists_nonempty(plots),table=exists_nonempty(tables),
+                        skipped=sum(grepl('^SKIP:',lines)),warnings=sum(grepl('^Warning',trimws(lines))))
+  utils::write.csv(results,file.path(out,'status.csv'),row.names=FALSE)
+  writeLines(capture.output(sessionInfo()),file.path(out,'sessionInfo.txt'))
+  print(results); cat('Evidence:',out,'\n')
+  if(status!=0L || !results$plot || !results$table || results$warnings>0L || results$skipped>0L)
+    stop('Manual runtime gate requires review; see manual.log and status.csv.')
+  cat('Manual example and required output files produced. Inspect the files and scientific results separately.\n')
+}
+main()

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>rsmFlow: Multiresponse Optimization and Tier-3 Surrogates</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">rsmFlow: Multiresponse Optimization and Tier-3
+Surrogates</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="decision-scores-and-feasible-candidates">Decision scores and
+feasible candidates</h2>
+<p><strong>Learning objective.</strong> Compare two conflicting
+simulated responses: yield (t/ha) and a quality index (dimensionless).
+Both are to be maximized; the limits below express hypothetical
+preferences, not statistical estimates. Desirability maps each objective
+to [0,1] and combines active responses <span class="citation"
+data-cites="DerringerSuich1980">(Derringer and Suich 1980)</span>.
+Weighted, distance and quadratic-loss criteria express different
+trade-offs. A Pareto point is nondominated among evaluated feasible
+candidates, not necessarily globally nondominated in the continuous
+domain.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-05, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>), <span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>), <span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>a <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>b <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">8</span><span class="sc">-</span>((N<span class="dv">-30</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-40</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">rsm_fit_many</span>(d,<span class="fu">c</span>(<span class="st">&#39;a&#39;</span>,<span class="st">&#39;b&#39;</span>),<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>,<span class="at">sample_policy=</span><span class="st">&#39;common&#39;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">a=</span><span class="st">&#39;max&#39;</span>,<span class="at">b=</span><span class="st">&#39;max&#39;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">a=</span><span class="fu">list</span>(<span class="at">low=</span><span class="dv">6</span>,<span class="at">high=</span><span class="dv">10</span>),<span class="at">b=</span><span class="fu">list</span>(<span class="at">low=</span><span class="dv">4</span>,<span class="at">high=</span><span class="dv">8</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_multi_scores</span>(<span class="fu">cbind</span>(<span class="at">a=</span><span class="fu">c</span>(<span class="dv">7</span>,<span class="dv">9</span>,<span class="dv">10</span>),<span class="at">b=</span><span class="fu">c</span>(<span class="dv">8</span>,<span class="dv">6</span>,<span class="dv">5</span>)),g,L)<span class="sc">$</span>scores</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">rsm_multi_compare</span>(m,g,L,<span class="at">grid_n=</span><span class="dv">7</span>,<span class="at">region=</span><span class="st">&#39;hull&#39;</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span>solutions</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(s<span class="sc">$</span>pareto)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">equal=</span><span class="fu">list</span>(<span class="at">goals=</span>g,<span class="at">limits=</span>L,<span class="at">region=</span><span class="st">&#39;hull&#39;</span>,<span class="at">grid_n=</span><span class="dv">7</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                  <span class="at">yield=</span><span class="fu">list</span>(<span class="at">goals=</span>g,<span class="at">limits=</span>L,<span class="at">importance=</span><span class="fu">c</span>(<span class="at">a=</span><span class="dv">3</span>,<span class="at">b=</span><span class="dv">1</span>),<span class="at">region=</span><span class="st">&#39;hull&#39;</span>,<span class="at">grid_n=</span><span class="dv">7</span>))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_multi_sensitivity</span>(m,scenarios)<span class="sc">$</span>status</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: continuous-optional, eval=FALSE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&#39;nloptr&#39;</span>,<span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rsm_multi_continuous</span>(m,g,L,<span class="at">region=</span><span class="st">&#39;hull&#39;</span>,<span class="at">grid_n=</span><span class="dv">5</span>,<span class="at">starts=</span><span class="dv">2</span>,<span class="at">maxeval=</span><span class="dv">100</span>)<span class="sc">$</span>solutions</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="fu">message</span>(<span class="st">&#39;Optional nloptr unavailable; continuous example not run.&#39;</span>)</span></code></pre></div>
+<p>The continuous search is an opt-in numerical example and does not
+certify a global optimum or continuous infeasibility. An empty sampled
+feasible set is not proof of infeasibility. The Tier-3 models in the
+supplementary recipes require separate predictive validation; a Bayesian
+optimization proposal is a candidate next experiment, not a measured
+response <span class="citation"
+data-cites="JonesSchonlauWelch1998">(Jones, Schonlau, and Welch
+1998)</span>.</p>
+<p><strong>Síntese em português.</strong> Definir preferências e
+restrições antes da busca. Comparar compromissos e sensibilidade,
+mantendo a classificação de Pareto no espaço de todos os objetivos
+ativos.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<h1 id="multiresponse-optimization-and-tier-3-surrogates">Multiresponse
+optimization and Tier-3 surrogates</h1>
+<p><strong>Role in the vignette curriculum.</strong> This deep dive owns
+multiresponse desirability, weighted/distance/epsilon compromises,
+Pareto fronts and optional NSGA-II, advanced GP/GAM/TPS/RF/NN surrogate
+models, cross-validation, engine/optimum comparison, and one-step
+Bayesian optimization. Single-response uncertainty and economic
+optimization are developed elsewhere.</p>
+<h2 id="why-multiple-responses-change-the-decision-problem">1. Why
+multiple responses change the decision problem</h2>
+<p>Many experiments have more than one scientifically relevant outcome.
+A fertilizer combination can increase yield while reducing quality or
+increasing disease. A processing condition can maximize extraction while
+also increasing energy use. A formulation can improve efficacy while
+moving a quality attribute away from its target.</p>
+<p>In such problems there is usually no single response surface whose
+maximum solves the entire decision.</p>
+<p><code>rsmFlow</code> supports several transparent compromise
+strategies:</p>
+<ul>
+<li>individual and overall desirability <span class="citation"
+data-cites="DerringerSuich1980">(Derringer and Suich 1980)</span>;</li>
+<li>weighted compromise;</li>
+<li>distance-to-target;</li>
+<li>epsilon constraints;</li>
+<li>Pareto fronts;</li>
+<li>optional NSGA-II search.</li>
+</ul>
+<h2 id="create-a-realistic-three-response-teaching-experiment">2. Create
+a realistic three-response teaching experiment</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">801</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">N=</span><span class="fu">seq</span>(<span class="dv">40</span>,<span class="dv">160</span>,<span class="at">length.out=</span><span class="dv">7</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Irrigation=</span><span class="fu">seq</span>(<span class="fl">0.55</span>,<span class="fl">1.25</span>,<span class="at">length.out=</span><span class="dv">7</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>Yield <span class="ot">&lt;-</span> <span class="fl">9.5</span> <span class="sc">+</span> <span class="fl">0.035</span><span class="sc">*</span>md<span class="sc">$</span>N <span class="sc">+</span> <span class="fl">4.0</span><span class="sc">*</span>md<span class="sc">$</span>Irrigation <span class="sc">-</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.00014</span><span class="sc">*</span>md<span class="sc">$</span>N<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">1.5</span><span class="sc">*</span>md<span class="sc">$</span>Irrigation<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.008</span><span class="sc">*</span>md<span class="sc">$</span>N<span class="sc">*</span>md<span class="sc">$</span>Irrigation <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(md),<span class="dv">0</span>,.<span class="dv">10</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>Quality <span class="ot">&lt;-</span> <span class="dv">80</span> <span class="sc">+</span> <span class="fl">0.035</span><span class="sc">*</span>md<span class="sc">$</span>N <span class="sc">+</span> <span class="fl">2.2</span><span class="sc">*</span>md<span class="sc">$</span>Irrigation <span class="sc">-</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.00018</span><span class="sc">*</span>(md<span class="sc">$</span>N<span class="dv">-100</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">2.8</span><span class="sc">*</span>(md<span class="sc">$</span>Irrigation<span class="fl">-.85</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rnorm</span>(<span class="fu">nrow</span>(md),<span class="dv">0</span>,.<span class="dv">15</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>Disease <span class="ot">&lt;-</span> <span class="dv">18</span> <span class="sc">-</span> <span class="fl">0.030</span><span class="sc">*</span>md<span class="sc">$</span>N <span class="sc">+</span> <span class="fl">8.5</span><span class="sc">*</span>(md<span class="sc">$</span>Irrigation<span class="fl">-.65</span>) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.00010</span><span class="sc">*</span>(md<span class="sc">$</span>N<span class="dv">-90</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(md),<span class="dv">0</span>,.<span class="dv">18</span>)</span></code></pre></div>
+<p>Fit one response model per outcome:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_y <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(md,<span class="st">&quot;Yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fit_q <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(md,<span class="st">&quot;Quality&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fit_d <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(md,<span class="st">&quot;Disease&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span></code></pre></div>
+<p>Before combining them, diagnose each model separately.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_diagnostics</span>(fit_y)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_diagnostics</span>(fit_q)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_diagnostics</span>(fit_d)</span></code></pre></div>
+<p>A multiresponse compromise cannot rescue an inadequate individual
+response model.</p>
+<h2 id="individual-desirability">3. Individual desirability</h2>
+<p>Desirability maps each response to ([0,1]), where 0 is unacceptable
+and 1 is most desirable under the declared preference rule.</p>
+<h3 id="maximize-yield">Maximize yield</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>yhat <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_y, md)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>d_y <span class="ot">&lt;-</span> <span class="fu">rsm_desirability</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  yhat,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">low=</span><span class="fu">quantile</span>(yhat,.<span class="dv">10</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">high=</span><span class="fu">quantile</span>(yhat,.<span class="dv">90</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">weight=</span><span class="dv">1</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="minimize-disease">Minimize disease</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dhat <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_d, md)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>d_d <span class="ot">&lt;-</span> <span class="fu">rsm_desirability</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  dhat,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;min&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">low=</span><span class="fu">quantile</span>(dhat,.<span class="dv">10</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">high=</span><span class="fu">quantile</span>(dhat,.<span class="dv">90</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">weight=</span><span class="dv">1</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="hit-a-quality-target">Hit a quality target</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>qhat <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_q, md)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>d_q <span class="ot">&lt;-</span> <span class="fu">rsm_desirability</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  qhat,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;target&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">low=</span><span class="dv">80</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">target=</span><span class="dv">83</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">high=</span><span class="dv">85</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">weight=</span><span class="dv">1</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="interpretation">Interpretation</h3>
+<p>Desirability is a decision transformation, not a probability and not
+an inferential statistic. The limits and targets must be scientifically
+justified.</p>
+<h2 id="overall-desirability">4. Overall desirability</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>limits <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">low=</span><span class="dv">10</span>, <span class="at">high=</span><span class="dv">14</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">low=</span><span class="dv">80</span>, <span class="at">target=</span><span class="dv">83</span>, <span class="at">high=</span><span class="dv">85</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">low=</span><span class="dv">8</span>, <span class="at">high=</span><span class="dv">18</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>des_opt <span class="ot">&lt;-</span> <span class="fu">rsm_multiopt</span>(</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_q,fit_d),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;target&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits=</span>limits,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;desirability&quot;</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>),</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer=</span><span class="st">&quot;GA&quot;</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">802</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>des_opt</span></code></pre></div>
+<h3 id="interpretation-1">Interpretation</h3>
+<p>The solution is conditional on the desirability specification. Report
+the limits, targets, weights, and final individual desirabilities
+together with the overall score.</p>
+<h2 id="visualize-the-desirability-surface">5. Visualize the
+desirability surface</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>dsurf <span class="ot">&lt;-</span> <span class="fu">rsm_desirability_surface</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_q,fit_d),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;target&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits=</span>limits,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;Irrigation&quot;</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">100</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>dsurf</span></code></pre></div>
+<p>The surface can reveal whether the compromise is sharp or whether a
+broad desirable operating zone exists.</p>
+<h2 id="weighted-compromise">6. Weighted compromise</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>weighted <span class="ot">&lt;-</span> <span class="fu">rsm_multiopt</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_q,fit_d),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;max&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits=</span>limits,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;weighted&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="fl">1.5</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer=</span><span class="st">&quot;GA&quot;</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">803</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>weighted</span></code></pre></div>
+<p>Weights encode analyst or stakeholder priorities. Sensitivity
+analysis is essential.</p>
+<h2 id="distance-to-target">7. Distance-to-target</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="fu">rsm_multiopt</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_q),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;target&quot;</span>,<span class="st">&quot;target&quot;</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits=</span><span class="fu">list</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">low=</span><span class="dv">10</span>,<span class="at">target=</span><span class="dv">13</span>,<span class="at">high=</span><span class="dv">14</span>),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">low=</span><span class="dv">80</span>,<span class="at">target=</span><span class="dv">83</span>,<span class="at">high=</span><span class="dv">85</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;distance&quot;</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">804</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>distance</span></code></pre></div>
+<p>Useful when several responses have explicit engineering or quality
+targets.</p>
+<h2 id="epsilon-constraints">8. Epsilon constraints</h2>
+<p>Suppose yield is the primary objective and disease must stay below a
+hard limit.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>eps <span class="ot">&lt;-</span> <span class="fu">rsm_multiopt</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_d),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits=</span><span class="fu">list</span>(</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">low=</span><span class="dv">10</span>,<span class="at">high=</span><span class="dv">14</span>),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">low=</span><span class="dv">8</span>,<span class="at">high=</span><span class="dv">18</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;epsilon&quot;</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">primary=</span><span class="dv">1</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">epsilon=</span><span class="fu">list</span>(<span class="cn">NULL</span>, <span class="dv">12</span>),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">805</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>eps</span></code></pre></div>
+<p>Epsilon constraints are often preferable when one response represents
+a mandatory safety, quality, or environmental threshold rather than a
+symmetric preference.</p>
+<h2 id="pareto-front-by-sampling">9. Pareto front by sampling</h2>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pareto_sample <span class="ot">&lt;-</span> <span class="fu">rsm_pareto</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_d),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">10000</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">engine=</span><span class="st">&quot;sample&quot;</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">806</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pareto_sample)</span></code></pre></div>
+<p>Plot:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot_pareto</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  pareto_sample,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">response_x=</span><span class="st">&quot;response1&quot;</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">response_y=</span><span class="st">&quot;response2&quot;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="interpretation-2">Interpretation</h3>
+<p>A Pareto point is non-dominated. Improving one response from that
+point requires worsening at least one other response.</p>
+<p>A Pareto front presents trade-offs; it does not choose a final policy
+for the analyst.</p>
+<h2 id="optional-nsga-ii">10. Optional NSGA-II</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;mco&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  pareto_nsga <span class="ot">&lt;-</span> <span class="fu">rsm_pareto</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_d),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">goals=</span><span class="fu">c</span>(<span class="st">&quot;max&quot;</span>,<span class="st">&quot;min&quot;</span>),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">engine=</span><span class="st">&quot;NSGA2&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">807</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  pareto_nsga</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>NSGA-II is appropriate when continuous multiobjective search is
+preferable to a finite random candidate cloud. Backend behavior must be
+checked under the installed <code>mco</code> version.</p>
+<h2 id="overlaid-constraints">11. Overlaid constraints</h2>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>over <span class="ot">&lt;-</span> <span class="fu">rsm_overlaid_contour</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">fits=</span><span class="fu">list</span>(fit_y,fit_q,fit_d),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">constraints=</span><span class="fu">list</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">goal=</span><span class="st">&quot;max&quot;</span>, <span class="at">low=</span><span class="fl">12.5</span>),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">goal=</span><span class="st">&quot;max&quot;</span>, <span class="at">low=</span><span class="dv">82</span>),</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">goal=</span><span class="st">&quot;min&quot;</span>, <span class="at">high=</span><span class="dv">12</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;Irrigation&quot;</span>,</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">120</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>over</span></code></pre></div>
+<p>This asks a different question from desirability: <strong>where are
+all hard requirements satisfied simultaneously?</strong></p>
+<h1 id="part-ii.-tier-3-surrogate-modeling">Part II. Tier-3 surrogate
+modeling</h1>
+<h2 id="why-a-tier-3-layer-exists">12. Why a Tier-3 layer exists</h2>
+<p>Classical RSM is interpretable and efficient. GLM and nonlinear
+models extend it when distribution or biological shape requires it.
+Tier-3 surrogates should be used only when these simpler models do not
+adequately represent the predictive problem.</p>
+<p>Available methods:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># methods accepted by rsm_surrogate():</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># &quot;quadratic&quot;, &quot;gam&quot;, &quot;gp&quot;, &quot;tps&quot;, &quot;rf&quot;, &quot;nn&quot;</span></span></code></pre></div>
+<p>The package does not automatically declare a Tier-3 model superior
+because training error is lower.</p>
+<h2 id="generate-a-nonlinear-teaching-surface">13. Generate a nonlinear
+teaching surface</h2>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">810</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>sd <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x1=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">11</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x2=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">11</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>sd<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">4</span> <span class="sc">+</span> <span class="fu">sin</span>(pi<span class="sc">*</span>sd<span class="sc">$</span>x1)<span class="sc">*</span><span class="fu">cos</span>(pi<span class="sc">*</span>sd<span class="sc">$</span>x2) <span class="sc">+</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.6</span><span class="sc">*</span>sd<span class="sc">$</span>x1<span class="sc">*</span>sd<span class="sc">$</span>x2 <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(sd),<span class="dv">0</span>,.<span class="dv">08</span>)</span></code></pre></div>
+<h2 id="quadratic-benchmark">14. Quadratic benchmark</h2>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>quad <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;quadratic&quot;</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A simple benchmark is essential. Advanced methods should demonstrate
+value relative to an interpretable baseline.</p>
+<h2 id="gam">15. GAM</h2>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;mgcv&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  gam_fit <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;gam&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The GAM implementation uses smooth factor effects and interaction
+structure suitable for flexible response surfaces.</p>
+<h2 id="thin-plate-spline">16. Thin-plate spline</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;mgcv&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  tps_fit <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;tps&quot;</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>TPS provides a joint smooth surface rather than a purely additive
+interpretation.</p>
+<h2 id="gaussian-process">17. Gaussian Process</h2>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;DiceKriging&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  gp_fit <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;gp&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Gaussian Processes are especially useful when predictive uncertainty
+is needed for sequential experimentation <span class="citation"
+data-cites="JonesSchonlauWelch1998">(Jones, Schonlau, and Welch
+1998)</span>.</p>
+<h2 id="random-forest">18. Random Forest</h2>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;ranger&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  rf_fit <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;rf&quot;</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>RF is flexible but generally less transparent as a smooth
+response-surface equation.</p>
+<h2 id="neural-network">19. Neural network</h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;nnet&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  nn_fit <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;nn&quot;</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">811</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Neural networks can approximate complex surfaces but require careful
+scaling, tuning, and validation.</p>
+<h2 id="surrogate-optimization">20. Surrogate optimization</h2>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;gp_fit&quot;</span>)) {</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  gp_opt <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate_optimize</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    gp_fit,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span>,</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">812</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  gp_opt</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>A flexible predictor can generate a numerically sharp optimum even
+when predictive uncertainty is high. Do not separate optimization from
+validation.</p>
+<h2 id="cross-validation">21. Cross-validation</h2>
+<p>For <code>rsmFlow_fit</code> objects:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>classical <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(sd,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>cv_classical <span class="ot">&lt;-</span> <span class="fu">rsm_cv</span>(classical,<span class="at">folds=</span><span class="dv">5</span>,<span class="at">repeats=</span><span class="dv">10</span>,<span class="at">seed=</span><span class="dv">813</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>cv_classical</span></code></pre></div>
+<p>For Tier-3 engines, use backend-aware validation and
+<code>rsm_compare_engines()</code> summaries where available.</p>
+<h2 id="compare-engines-without-automatic-ranking">22. Compare engines
+without automatic ranking</h2>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">classical=</span>classical)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;gam_fit&quot;</span>)) models<span class="sc">$</span>gam <span class="ot">&lt;-</span> gam_fit</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;gp_fit&quot;</span>)) models<span class="sc">$</span>gp <span class="ot">&lt;-</span> gp_fit</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;rf_fit&quot;</span>)) models<span class="sc">$</span>rf <span class="ot">&lt;-</span> rf_fit</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;nn_fit&quot;</span>)) models<span class="sc">$</span>nn <span class="ot">&lt;-</span> nn_fit</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rsm_compare_engines, models)</span></code></pre></div>
+<p>Interpret separate dimensions:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fit error</td>
+<td>Does the model reproduce the training data?</td>
+</tr>
+<tr class="even">
+<td>CV error</td>
+<td>Does it generalize to held-out data?</td>
+</tr>
+<tr class="odd">
+<td>Diagnostics</td>
+<td>Are residual/model assumptions defensible?</td>
+</tr>
+<tr class="even">
+<td>Interpretability</td>
+<td>Can the factor-response structure be explained?</td>
+</tr>
+<tr class="odd">
+<td>Optimum stability</td>
+<td>Is the decision sensitive to model choice?</td>
+</tr>
+<tr class="even">
+<td>Uncertainty</td>
+<td>Is predictive uncertainty available/calibrated?</td>
+</tr>
+<tr class="odd">
+<td>Complexity</td>
+<td>Is the added flexibility scientifically justified?</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compare-optima-directly">23. Compare optima directly</h2>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>opt_classical <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(classical,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,<span class="at">seed=</span><span class="dv">814</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">exists</span>(<span class="st">&quot;gp_fit&quot;</span>)) {</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  opt_gp <span class="ot">&lt;-</span> <span class="fu">rsm_surrogate_optimize</span>(gp_fit,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span>,<span class="at">seed=</span><span class="dv">814</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rsm_compare_optima</span>(opt_classical,opt_gp)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Similar RMSE can coexist with materially different optima. Decision
+comparison is therefore its own validation layer.</p>
+<h2 id="one-step-bayesian-optimization">24. One-step Bayesian
+optimization</h2>
+<p>Expected Improvement combines predicted mean and uncertainty to
+propose a new candidate <span class="citation"
+data-cites="JonesSchonlauWelch1998">(Jones, Schonlau, and Welch
+1998)</span>.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;DiceKriging&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  next_run <span class="ot">&lt;-</span> <span class="fu">rsm_bayes_opt</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    sd,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">response=</span><span class="st">&quot;y&quot;</span>,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">factors=</span><span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_candidates=</span><span class="dv">10000</span>,</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">xi=</span>.<span class="dv">01</span>,</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed=</span><span class="dv">815</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  next_run</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h3 id="critical-interpretation">Critical interpretation</h3>
+<p><code>rsm_bayes_opt()</code> proposes the next experimental setting.
+It does <strong>not</strong> generate a new observed response and does
+not automatically run a closed experimental loop.</p>
+<p>Correct workflow:</p>
+<ol type="1">
+<li>fit the surrogate;</li>
+<li>calculate acquisition;</li>
+<li>propose the next setting;</li>
+<li>conduct the real experiment;</li>
+<li>measure the response;</li>
+<li>append the observation;</li>
+<li>refit and repeat if justified.</li>
+</ol>
+<h2 id="exploration-versus-exploitation">25. Exploration versus
+exploitation</h2>
+<p>The Expected Improvement parameter <code>xi</code> changes the
+balance between exploiting high predicted regions and exploring
+uncertainty.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare proposals:</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_bayes_opt(sd,&quot;y&quot;,c(&quot;x1&quot;,&quot;x2&quot;),xi=.001,seed=816)</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_bayes_opt(sd,&quot;y&quot;,c(&quot;x1&quot;,&quot;x2&quot;),xi=.05,seed=816)</span></span></code></pre></div>
+<p>Document acquisition settings in a sequential-design report.</p>
+<h2 id="three-escalation-scenarios">26. Three escalation scenarios</h2>
+<h3 id="scenario-a-quadratic-model-works-well">Scenario A: quadratic
+model works well</h3>
+<p>Stay with classical RSM. Interpretability and established geometry
+are advantages.</p>
+<h3 id="scenario-b-smooth-but-strongly-nonlinear-surface">Scenario B:
+smooth but strongly nonlinear surface</h3>
+<p>Consider GAM/TPS or a biologically motivated nonlinear model before a
+black-box learner.</p>
+<h3 id="scenario-c-expensive-experiment-with-sequential-runs">Scenario
+C: expensive experiment with sequential runs</h3>
+<p>A GP with calibrated predictive uncertainty and Bayesian optimization
+can be valuable.</p>
+<h2 id="common-mistakes">27. Common mistakes</h2>
+<ol type="1">
+<li>Combining inadequate response models into a multiresponse
+score.</li>
+<li>Treating desirability thresholds as data-derived facts when they are
+policy choices.</li>
+<li>Reporting one Pareto solution without the trade-off front.</li>
+<li>Using NSGA-II when a simple grid already solves the low-dimensional
+problem transparently.</li>
+<li>Ranking Tier-3 models by in-sample RMSE.</li>
+<li>Ignoring optimum disagreement among models.</li>
+<li>Treating GP uncertainty as automatically calibrated.</li>
+<li>Treating a Bayesian-optimization proposal as an observed
+result.</li>
+<li>Adding an advanced model without a simpler benchmark.</li>
+</ol>
+<h2 id="minimum-reporting-checklist">28. Minimum reporting
+checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Every response model diagnosed
+separately.</label></li>
+<li><label><input type="checkbox" />Goal for each response
+stated.</label></li>
+<li><label><input type="checkbox" />Desirability low/target/high values
+reported.</label></li>
+<li><label><input type="checkbox" />Importance weights reported and
+sensitivity explored.</label></li>
+<li><label><input type="checkbox" />Hard constraints distinguished from
+preferences.</label></li>
+<li><label><input type="checkbox" />Pareto definition and search method
+reported.</label></li>
+<li><label><input type="checkbox" />NSGA-II backend/version recorded
+when used.</label></li>
+<li><label><input type="checkbox" />Tier-3 method and tuning settings
+reported.</label></li>
+<li><label><input type="checkbox" />Validation method
+reported.</label></li>
+<li><label><input type="checkbox" />Simpler benchmark
+included.</label></li>
+<li><label><input type="checkbox" />Optima compared across plausible
+engines.</label></li>
+<li><label><input type="checkbox" />Bayesian acquisition
+function/parameters/seed reported.</label></li>
+<li><label><input type="checkbox" />Proposed next run clearly
+distinguished from a measured response.</label></li>
+</ul>
+<h2 id="where-to-go-next">29. Where to go next</h2>
+<p>Continue to <strong>Visualization, Shiny, and Teaching</strong> for a
+coherent communication layer, then to <strong>Validation,
+Reproducibility, and Method Selection</strong> for release-quality
+scientific verification.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-DerringerSuich1980" class="csl-entry" role="listitem">
+Derringer, George, and Ronald Suich. 1980. <span>“Simultaneous
+Optimization of Several Response Variables.”</span> <em>Journal of
+Quality Technology</em> 12 (4): 214–19. <a
+href="https://doi.org/10.1080/00224065.1980.11980968">https://doi.org/10.1080/00224065.1980.11980968</a>.
+</div>
+<div id="ref-JonesSchonlauWelch1998" class="csl-entry" role="listitem">
+Jones, Donald R., Matthias Schonlau, and William J. Welch. 1998.
+<span>“Efficient Global Optimization of Expensive Black-Box
+Functions.”</span> <em>Journal of Global Optimization</em> 13 (4):
+455–92. <a
+href="https://doi.org/10.1023/A:1008306431147">https://doi.org/10.1023/A:1008306431147</a>.
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "version": "0.99.0.9000",
+  "exports": 116,
+  "api_owned": 116,
+  "owner_call_present": 52,
+  "mentioned_any": 72,
+  "active_vignettes": 9,
+  "planned_new": 3,
+  "rd_files": 45,
+  "portal_links": 129,
+  "missing_portal_links": [],
+  "bib_keys": 9,
+  "known_cited_keys": [
+    "BoxDraper1959",
+    "DerringerSuich1980",
+    "Frenzel2010",
+    "JonesSchonlauWelch1998",
+    "Landes1999",
+    "Lenth2009",
+    "ODriscoll2015",
+    "Wan2016"
+  ],
+  "unmatched_citation_like_tokens": [],
+  "R_runtime": "NOT RUN",
+  "unmentioned": 44,
+  "r_chunks": 272,
+  "explicit_eval_false": 30
+}

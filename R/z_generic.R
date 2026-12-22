@@ -14,7 +14,19 @@ rsm_lack_of_fit <- function(object, ...) {
 rsm_diagnostics <- function(object, ...) {
   if (inherits(object,"rsmFlow_glm")) return(rsm_glm_diagnostics(object))
   if (inherits(object,"rsmFlow_nonlinear")) return(rsm_nonlinear_diagnostics(object))
-  if (inherits(object,"rsmFlow_fit")) return(.rf_lm_diagnostics(object))
+  if (inherits(object,"rsmFlow_fit")) {
+    if(!is.null(object$polynomial_spec)) {
+      z <- rsm_fit_statistics(object); r <- z$residuals; st <- z$statistics
+      return(list(n=unname(st["n"]),p=ncol(stats::model.matrix(object$model)),rank=unname(st["rank"]),
+        condition_number_raw=unname(z$collinearity$condition["raw"]),condition_number_scaled=unname(z$collinearity$condition["centered_predictors"]),
+        vif=z$vif,residuals=r$residual,fitted=r$fitted,standardized_residuals=r$standardized,
+        cooks_distance=r$cooks,leverage=r$leverage,rmse=unname(st["RMSE"]),mae=mean(abs(r$residual)),
+        r_squared=unname(st["R2"]),adjusted_r_squared=unname(st["R2_adjusted"]),
+        PRESS=unname(st["PRESS"]),R2_predicted=unname(st["R2_predicted"]),
+        fit_status=z$fit_status,lack_of_fit=z$lack_of_fit,advanced=z))
+    }
+    return(.rf_lm_diagnostics(object))
+  }
   if (inherits(object,"rsmFlow_surrogate")) {
     e <- object$data[[object$response]] - .rf_fitted_values(object)
     return(list(engine=object$engine,method=object$method,RMSE=sqrt(mean(e^2)),MAE=mean(abs(e)),residuals=e))
@@ -58,7 +70,7 @@ rsm_optimize <- function(object, goal = c("max","min","target"),
   }
   if(!length(rows)) .rf_stop("No optimization method produced a candidate solution.")
   df<-as.data.frame(do.call(rbind,rows),stringsAsFactors=FALSE,check.names=FALSE);num<-setdiff(names(df),"method");df[num]<-lapply(df[num],as.numeric);i<-which.max(df$score)
-  out<-list(solution=setNames(as.numeric(df[i,object$factors]),object$factors),predicted=df$predicted[i],method=df$method[i],goal=goal,target=target,candidates=df,bounds=b,inside_region=TRUE,fit=object,scale=scale);class(out)<-"rsmFlow_optimum";out
+  out<-list(solution=setNames(as.numeric(df[i,object$factors]),object$factors),predicted=df$predicted[i],method=df$method[i],goal=goal,target=target,candidates=df,bounds=b,inside_region=all(as.numeric(df[i,object$factors])>=object$bounds$lower & as.numeric(df[i,object$factors])<=object$bounds$upper),fit=object,scale=scale);class(out)<-"rsmFlow_optimum";if(!out$inside_region) .rf_warn("Solution outside declared experimental bounds.");out
 }
 
 #' Unified optimum uncertainty by refitting and reoptimization
@@ -72,6 +84,8 @@ rsm_optimum_ci <- function(object, optimum = NULL, B = 999, conf = 0.95,
     else method<-"residual"
   }
   method<-match.arg(method,c("residual","parametric","case","coefficient"))
+  if (inherits(object,"rsmFlow_fit") && method == "coefficient") .rf_stop("Coefficient simulation is not implemented for Gaussian fits; use residual or parametric bootstrap.")
+  if (inherits(object,"rsmFlow_fit") && (object$estimator != "ols" || !is.null(object$model$weights))) .rf_stop("Automatic Gaussian bootstrap currently requires unweighted OLS; weighted/robust resampling needs an explicit variance model.")
   if(method=="residual" && inherits(object,"rsmFlow_glm")) .rf_stop("Residual bootstrap is not the default GLM resampling scheme; use parametric, coefficient, or scientifically justified case resampling.")
   if(method=="parametric" && inherits(object,"rsmFlow_glm") && grepl("^quasi",stats::family(object$model)$family)) .rf_stop("A unique parametric sampling distribution is not defined by a quasi family; use method='coefficient' or a scientifically justified alternative.")
   if(method=="parametric" && inherits(object,"rsmFlow_nonlinear") && identical(object$engine,"gnls")) .rf_stop("Parametric simulation of the fitted gnls variance/correlation structure is not implemented in this development version; use method='coefficient' for asymptotic parameter uncertainty or a justified case sensitivity analysis.")
@@ -92,13 +106,16 @@ rsm_optimum_ci <- function(object, optimum = NULL, B = 999, conf = 0.95,
       if(inherits(object,"rsmFlow_glm")) fb$model$coefficients<-draw
       else if(inherits(object,"rsmFlow_nonlinear")) fb$coefficient_override<-draw
       else {fail<-fail+1L;next}
-    } else db[[yname]]<-fitted+sample(resid,length(resid),replace=TRUE)
+    } else if (method == "parametric" && inherits(object,"rsmFlow_fit")) {
+      if (object$estimator != "ols" || !is.null(object$model$weights)) .rf_stop("Gaussian parametric bootstrap currently requires unweighted OLS.")
+      db[[yname]] <- fitted + stats::rnorm(length(fitted), sd = stats::sigma(object$model))
+    } else db[[yname]]<-fitted+sample(resid-mean(resid),length(resid),replace=TRUE)
     if(method!="coefficient") {fb<-try(.rf_refit_model(object,db,seed=seed+b),silent=TRUE);if(inherits(fb,"try-error")){fail<-fail+1L;next}}
     ob<-try(rsm_optimize(fb,goal=optimum$goal,method=optimizer,target=optimum$target,bounds=object$bounds,seed=seed+b),silent=TRUE);if(inherits(ob,"try-error")){fail<-fail+1L;next}
     sols[b,]<-c(ob$solution,ob$predicted)
   }
   sols<-sols[stats::complete.cases(sols),,drop=FALSE];if(nrow(sols)<max(30,.5*B)) .rf_warn("A high fraction of bootstrap replicates failed; inspect convergence, estimability, boundaries, or model specification.")
-  alpha<-(1-conf)/2;ci<-t(apply(sols,2,stats::quantile,probs=c(alpha,1-alpha),na.rm=TRUE));colnames(ci)<-c("lower","upper")
+  alpha<-(1-conf)/2;ci<-if(nrow(sols)) t(apply(sols,2,stats::quantile,probs=c(alpha,1-alpha),na.rm=TRUE)) else matrix(NA_real_, ncol(sols), 2L, dimnames=list(colnames(sols),NULL));colnames(ci)<-c("lower","upper")
   inside<-if(nrow(sols))apply(sols[,object$factors,drop=FALSE],1,function(z)all(z>=object$bounds$lower&z<=object$bounds$upper)) else logical(0)
   list(estimate=c(optimum$solution,predicted=optimum$predicted),intervals=ci,bootstrap=as.data.frame(sols),conf=conf,B_requested=B,B_valid=nrow(sols),failures=fail,probability_inside_region=if(length(inside))mean(inside)else NA_real_,method=method,model_kind=.rf_model_kind(object))
 }
@@ -126,12 +143,12 @@ rsm_cv <- function(object, folds=5, repeats=1, group=NULL, seed=123){
   if(!.rf_model_supported(object)||inherits(object,"rsmFlow_surrogate")) .rf_stop("Cross-validation refitting currently supports Gaussian, GLM, and nonlinear fitted models.")
   dat<-object$data;n<-nrow(dat);if(folds<2).rf_stop("folds must be at least 2.");set.seed(seed)
   group_vec<-NULL;if(!is.null(group)){if(length(group)==1L&&is.character(group)&&group%in%names(dat))group_vec<-dat[[group]]else if(length(group)==n)group_vec<-group else .rf_stop("group must be a column name or vector.")}else .rf_warn("Ungrouped random cross-validation is supplementary in designed experiments; use group= when design units must remain intact.")
-  rows<-list();ii<-1L
+  rows<-list();ii<-1L; reference_folds<-0L; failed_folds<-0L
   for(r in seq_len(repeats)){
     if(is.null(group_vec))fid<-sample(rep(seq_len(folds),length.out=n)) else {ug<-unique(group_vec);gf<-sample(rep(seq_len(min(folds,length(ug))),length.out=length(ug)));fid<-gf[match(group_vec,ug)]}
-    for(f in sort(unique(fid))){tr<-droplevels(dat[fid!=f,,drop=FALSE]);te<-droplevels(dat[fid==f,,drop=FALSE]);ff<-try(.rf_refit_model(object,tr,seed=seed+r*1000+f),silent=TRUE);if(inherits(ff,"try-error"))next;te_pred<-te;if(!is.null(object$block)&&object$block%in%names(te_pred))te_pred[[object$block]]<-NULL;pr<-try(.rf_predict_mean(ff,te_pred),silent=TRUE);if(inherits(pr,"try-error"))next;rows[[ii]]<-data.frame(repeat_id=r,fold=f,observed=te[[object$response]],predicted=as.numeric(pr));ii<-ii+1L}
+    for(f in sort(unique(fid))){tr<-droplevels(dat[fid!=f,,drop=FALSE]);te<-droplevels(dat[fid==f,,drop=FALSE]);ff<-try(.rf_refit_model(object,tr,seed=seed+r*1000+f),silent=TRUE);if(inherits(ff,"try-error")){failed_folds<-failed_folds+1L;next};te_pred<-te;if(!is.null(ff$block)&&any(!as.character(te_pred[[ff$block]])%in%as.character(ff$data[[ff$block]]))){te_pred[[ff$block]]<-NULL;reference_folds<-reference_folds+1L};pr<-try(.rf_predict_mean(ff,te_pred),silent=TRUE);if(inherits(pr,"try-error")||any(!is.finite(pr))){failed_folds<-failed_folds+1L;next};rows[[ii]]<-data.frame(repeat_id=r,fold=f,observed=te[[object$response]],predicted=as.numeric(pr));ii<-ii+1L}
   }
-  pred<-if(length(rows))do.call(rbind,rows)else NULL;if(is.null(pred)||!nrow(pred)).rf_stop("No cross-validation fold could be fitted successfully.");e<-pred$observed-pred$predicted;den<-sum((pred$observed-mean(pred$observed))^2);metrics<-c(RMSE=sqrt(mean(e^2)),MAE=mean(abs(e)),R2=if(den>0)1-sum(e^2)/den else NA_real_);list(metrics=metrics,predictions=pred,grouped=!is.null(group_vec),group=group,model_kind=.rf_model_kind(object))
+  if(reference_folds>0L) .rf_warn("Unseen fixed block levels: affected folds use a training reference block, not prediction of new block effects.");if(failed_folds>0L) .rf_warn("Some CV folds failed; metrics use successful folds only.");pred<-if(length(rows))do.call(rbind,rows)else NULL;if(is.null(pred)||!nrow(pred)).rf_stop("No cross-validation fold could be fitted successfully.");e<-pred$observed-pred$predicted;den<-sum((pred$observed-mean(pred$observed))^2);metrics<-c(RMSE=sqrt(mean(e^2)),MAE=mean(abs(e)),R2=if(den>0)1-sum(e^2)/den else NA_real_);list(metrics=metrics,predictions=pred,grouped=!is.null(group_vec),group=group,reference_block_folds=reference_folds,failed_folds=failed_folds,model_kind=.rf_model_kind(object))
 }
 
 #' Stability of bootstrap optimum coordinates for any fitted rsmFlow model

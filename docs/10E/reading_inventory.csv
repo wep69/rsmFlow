@@ -1,0 +1,13 @@
+source,reading_html,pandoc_exit,stderr_lines,R_runtime
+00-foundations-to-advanced.Rmd,00-foundations-to-advanced.html,0,0,NOT RUN
+01-design-audit-and-augmentation.Rmd,01-design-audit-and-augmentation.html,0,0,NOT RUN
+02-classical-rsm-geometry-diagnostics.Rmd,02-classical-rsm-geometry-diagnostics.html,0,0,NOT RUN
+03-glm-and-nonlinear-surfaces.Rmd,03-glm-and-nonlinear-surfaces.html,0,0,NOT RUN
+04-optimization-uncertainty-economics.Rmd,04-optimization-uncertainty-economics.html,0,0,NOT RUN
+05-multiresponse-and-tier3.Rmd,05-multiresponse-and-tier3.html,0,0,NOT RUN
+06-visualization-shiny-and-teaching.Rmd,06-visualization-shiny-and-teaching.html,0,0,NOT RUN
+07-validation-reproducibility-and-method-selection.Rmd,07-validation-reproducibility-and-method-selection.html,0,0,NOT RUN
+08-agronomic-polynomial-workflow.Rmd,08-agronomic-polynomial-workflow.html,0,0,NOT RUN
+09-joint-response-decisions.Rmd,09-joint-response-decisions.html,0,0,NOT RUN
+10-publication-outputs.Rmd,10-publication-outputs.html,0,0,NOT RUN
+11-regularized-benchmarks.Rmd,11-regularized-benchmarks.html,0,0,NOT RUN

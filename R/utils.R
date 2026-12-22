@@ -11,7 +11,7 @@
   invisible(TRUE)
 }
 
-.rf_bounds <- function(data, factors, bounds = NULL) {
+.rf_bounds_unchecked <- function(data, factors, bounds = NULL) {
   if (is.null(bounds)) {
     lower <- vapply(data[factors], min, numeric(1), na.rm = TRUE)
     upper <- vapply(data[factors], max, numeric(1), na.rm = TRUE)
@@ -86,4 +86,41 @@
   A <- ev$vectors %*% diag(sqrt(vals), nrow = length(vals))
   Z <- matrix(stats::rnorm(n * length(mu)), nrow = n)
   sweep(Z %*% t(A), 2, mu, "+")
+}
+
+.rf_bounds <- function(data, factors, bounds = NULL) {
+  if (is.list(bounds) && !is.data.frame(bounds)) {
+    for (nm in c("lower", "upper")) if (!is.null(names(bounds[[nm]]))) {
+      if (anyDuplicated(names(bounds[[nm]])) || !setequal(names(bounds[[nm]]), factors)) .rf_stop("Named bounds must match factors.")
+      bounds[[nm]] <- bounds[[nm]][factors]
+    }
+  }
+  if (is.matrix(bounds) || is.data.frame(bounds)) {
+    rn <- rownames(bounds)
+    if (!is.null(rn) && setequal(rn, factors)) bounds <- bounds[factors, , drop=FALSE]
+  }
+  b <- .rf_bounds_unchecked(data, factors, bounds)
+  if (any(!is.finite(c(b$lower,b$upper))) || any(b$lower >= b$upper)) .rf_stop("Every factor needs finite, strictly increasing bounds.")
+  b
+}
+
+.rf_common_bounds <- function(fits) {
+  if (!length(fits)) .rf_stop("No models supplied.")
+  f <- fits[[1]]$factors
+  if (!all(vapply(fits, function(z) identical(z$factors, f), logical(1)))) .rf_stop("All models must use identical ordered factors.")
+  coding <- lapply(fits,function(z) if(is.null(z$coding)) NULL else .rf_validate_coding(z$coding,f))
+  if(!all(vapply(coding,function(z) identical(z,coding[[1L]]),logical(1)))) .rf_stop("Models use incompatible factor coding; refit in a shared analysis coordinate system.")
+  lo <- Reduce(pmax, lapply(fits, function(z) z$bounds$lower))
+  hi <- Reduce(pmin, lapply(fits, function(z) z$bounds$upper))
+  if (any(!is.finite(c(lo, hi))) || any(lo >= hi)) .rf_stop("Models have no common positive-width rectangular region.")
+  list(lower=setNames(lo,f), upper=setNames(hi,f))
+}
+
+.rf_global_desirability <- function(d, importance) {
+  active <- importance > 0
+  d <- d[active]; w <- importance[active]
+  if (any(!is.finite(d))) .rf_stop("Non-finite individual desirability.")
+  if (any(d <= 0)) return(0)
+  w <- w/max(w)
+  exp(sum(w*log(d))/sum(w))
 }

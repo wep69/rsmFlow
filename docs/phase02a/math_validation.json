@@ -1,0 +1,21 @@
+{
+  "scope": "independent Python algebra; R not executed",
+  "checks": [
+    {
+      "k": 2,
+      "basis_max_abs": 3.3306690738754696e-15,
+      "coefficient_max_abs": 5.222489107836736e-13,
+      "covariance_max_abs": 6.083467063433545e-13,
+      "prediction_max_abs": 3.552713678800501e-15,
+      "anova_partition_abs": 0.0
+    },
+    {
+      "k": 3,
+      "basis_max_abs": 3.3306690738754696e-15,
+      "coefficient_max_abs": 1.9202417433916708e-12,
+      "covariance_max_abs": 3.906874823655926e-12,
+      "prediction_max_abs": 7.66053886991358e-15,
+      "anova_partition_abs": 0.0
+    }
+  ]
+}

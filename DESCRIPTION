@@ -1,7 +1,7 @@
 Package: rsmFlow
 Type: Package
 Title: Design-Aware Response Surface Modelling, Optimization and Decision Support
-Version: 0.2.0
+Version: 1.0.0
 Authors@R: c(
     person(given = c("Walter", "Esfrain"), family = "Pereira",
            email = "walterufpb@yahoo.com.br", role = c("aut", "cre", "cph"),
@@ -22,7 +22,9 @@ Description: A design-aware workflow for response surface methodology with two o
     squares, and expert Tier-3 surrogates including Gaussian processes, GAM/thin-plate
     smooths, random forests, neural networks, and one-step Bayesian optimization. Mixture
     experiments are deliberately outside scope. The core scientific API is independent of
-    the optional Shiny interface.
+    the optional Shiny interface. A blocked two-factor layer adds partial ANOVA
+    decomposition with pure-error tests, hierarchical backward selection, reduced
+    response-surface or single-factor regressions, and constrained optima.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
@@ -30,20 +32,22 @@ Imports:
     stats,
     graphics,
     grDevices,
-    utils
+    utils,
+    parallel,
+    tools
 Suggests:
     rsm,
+    car,
     GA,
-    ggplot2,
+    ggplot2 (>= 3.4.0),
     plotly,
-    shiny,
+    shiny (>= 1.5.0),
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
     MASS,
     nloptr,
     AlgDesign,
-    vdg,
     OptimaRegion,
     desirability2,
     DiceKriging,
@@ -52,6 +56,10 @@ Suggests:
     nnet,
     mco,
     minpack.lm,
-    nlme
+    nlme,
+    officer,
+    flextable,
+    openxlsx,
+    htmlwidgets
 VignetteBuilder: knitr
 Config/testthat/edition: 3

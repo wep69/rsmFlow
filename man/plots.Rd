@@ -14,9 +14,10 @@ rsm_plot(object, type = c("contour", "heatmap", "surface", "prediction_variance"
 rsm_plot_optimum_uncertainty(uncertainty, x = NULL, y = NULL, conf = NULL)
 rsm_slices(object, x = NULL, y = NULL, slice_factor = NULL, values = NULL, n = 50)
 rsm_explain(object)
-run_rsm_app()
+run_rsm_app(legacy = FALSE)
 }
 \arguments{
+\item{legacy}{Launch the preserved legacy interface rather than the updated local application.}
 \item{object}{Supported rsmFlow model. Design-specific plot types require a polynomial \code{rsmFlow_fit}.}
 \item{type}{Requested response or diagnostic plot.}
 \item{x,y}{Displayed factors.}

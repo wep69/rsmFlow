@@ -45,7 +45,12 @@ rsm_surrogate <- function(data, response, factors,
   } else if (method == "gp") {
     if (!requireNamespace("DiceKriging", quietly=TRUE)) .rf_stop("Package 'DiceKriging' is required for Gaussian-process surrogates.")
     design <- as.data.frame(data[factors])
-    mod <- DiceKriging::km(formula=~1, design=design, response=data[[response]], covtype="matern5_2", nugget.estim=TRUE, ...)
+    dots <- list(...)
+    # DiceKriging's BFGS default prints a verbose optimisation trace; keep the
+    # fit quiet unless the caller explicitly supplies control options.
+    if (is.null(dots$control)) dots$control <- list(trace=FALSE)
+    mod <- do.call(DiceKriging::km, c(list(formula=~1, design=design,
+      response=data[[response]], covtype="matern5_2", nugget.estim=TRUE), dots))
     out <- list(method=method, engine="DiceKriging", model=mod, response=response, factors=factors, bounds=b, data=data)
   } else if (method == "rf") {
     if (!requireNamespace("ranger", quietly=TRUE)) .rf_stop("Package 'ranger' is required for random-forest surrogates.")

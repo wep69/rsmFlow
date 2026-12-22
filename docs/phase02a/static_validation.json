@@ -1,0 +1,10 @@
+{
+  "exports": 62,
+  "duplicate_exports": 0,
+  "missing_implementations": [],
+  "missing_aliases": [],
+  "delimiter_errors": [],
+  "R_files": 22,
+  "test_that_cases": 43,
+  "R_execution": "not available"
+}

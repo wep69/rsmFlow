@@ -1,0 +1,17 @@
+{
+  "version": "0.3.0.9002",
+  "R_files": 23,
+  "R_lines": 3156,
+  "test_files": 12,
+  "test_cases": 52,
+  "Rd_files": 20,
+  "vignettes": 9,
+  "exports": 65,
+  "S3_methods": 23,
+  "delimiter_issues": [],
+  "missing_or_duplicate_exports": [],
+  "undocumented_exports": [],
+  "missing_S3": [],
+  "duplicate_top_level": [],
+  "R_runtime": "NOT RUN"
+}

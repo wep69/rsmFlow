@@ -1,0 +1,17 @@
+{
+  "repair_id": "ajuste-001",
+  "reviewer": "IDENTIFICAR_REVISOR_LOCAL",
+  "source_sha256": "PREENCHER_SHA256_DO_SNAPSHOT",
+  "reports_sha256": "PREENCHER_SHA256_DO_REPORTS_ZIP",
+  "changes": [
+    {
+      "gate": "G09_tests",
+      "path": "R/arquivo_existente.R",
+      "payload": "correcoes/arquivo_existente.R",
+      "before_sha256": "PREENCHER_SHA256_ORIGINAL",
+      "after_sha256": "PREENCHER_SHA256_CORRIGIDO",
+      "reason": "Descrever causa comprovada no log e a correcao revisada.",
+      "regression": "Identificar teste de regressao, valores de referencia e criterio de aceite."
+    }
+  ]
+}

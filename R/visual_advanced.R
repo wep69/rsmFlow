@@ -52,13 +52,14 @@ rsm_overlaid_contour <- function(fits, constraints, x = NULL, y = NULL, at = NUL
   factors <- fits[[1]]$factors
   if (!all(vapply(fits,function(z) identical(z$factors,factors),logical(1)))) .rf_stop("All fits must use the same factors in the same order.")
   if (length(constraints)!=length(fits)) .rf_stop("constraints must match fits.")
+  b <- .rf_common_bounds(fits)
   if (is.null(x)) x <- factors[1]; if (is.null(y)) y <- factors[2]
   other <- setdiff(factors,c(x,y))
-  if (is.null(at)) at <- setNames(as.list((fits[[1]]$bounds$lower[other]+fits[[1]]$bounds$upper[other])/2),other)
-  xs <- seq(fits[[1]]$bounds$lower[[x]],fits[[1]]$bounds$upper[[x]],length.out=n)
-  ys <- seq(fits[[1]]$bounds$lower[[y]],fits[[1]]$bounds$upper[[y]],length.out=n)
+  if (is.null(at)) at <- setNames(as.list((b$lower[other]+b$upper[other])/2),other)
+  xs <- seq(b$lower[[x]],b$upper[[x]],length.out=n)
+  ys <- seq(b$lower[[y]],b$upper[[y]],length.out=n)
   g <- expand.grid(xs,ys,KEEP.OUT.ATTRS=FALSE); names(g)<-c(x,y)
-  for(z in other) g[[z]] <- at[[z]] %||% mean(c(fits[[1]]$bounds$lower[[z]],fits[[1]]$bounds$upper[[z]]))
+  for(z in other) g[[z]] <- at[[z]] %||% mean(c(b$lower[[z]],b$upper[[z]]))
   g <- g[,factors,drop=FALSE]
   feasible <- rep(TRUE,nrow(g))
   for(i in seq_along(fits)) {
@@ -84,17 +85,18 @@ rsm_desirability_surface <- function(fits, goals, limits, importance = NULL,
   if(is.null(importance)) importance<-rep(1,length(fits))
   if(length(importance)!=length(fits) || any(!is.finite(importance)) || any(importance<0) || sum(importance)<=0) .rf_stop("importance must contain non-negative finite weights with positive total weight.")
   for(i in seq_along(limits)) if(is.null(limits[[i]]$low) || is.null(limits[[i]]$high) || limits[[i]]$high<=limits[[i]]$low) .rf_stop("Each limits[[i]] must define high > low.")
+  b <- .rf_common_bounds(fits)
   if(is.null(x)) x<-factors[1]; if(is.null(y)) y<-factors[2]
-  other<-setdiff(factors,c(x,y)); if(is.null(at)) at<-setNames(as.list((fits[[1]]$bounds$lower[other]+fits[[1]]$bounds$upper[other])/2),other)
-  xs<-seq(fits[[1]]$bounds$lower[[x]],fits[[1]]$bounds$upper[[x]],length.out=n); ys<-seq(fits[[1]]$bounds$lower[[y]],fits[[1]]$bounds$upper[[y]],length.out=n)
-  g<-expand.grid(xs,ys,KEEP.OUT.ATTRS=FALSE); names(g)<-c(x,y); for(z in other) g[[z]]<-at[[z]] %||% mean(c(fits[[1]]$bounds$lower[[z]],fits[[1]]$bounds$upper[[z]])); g<-g[,factors,drop=FALSE]
+  other<-setdiff(factors,c(x,y)); if(is.null(at)) at<-setNames(as.list((b$lower[other]+b$upper[other])/2),other)
+  xs<-seq(b$lower[[x]],b$upper[[x]],length.out=n); ys<-seq(b$lower[[y]],b$upper[[y]],length.out=n)
+  g<-expand.grid(xs,ys,KEEP.OUT.ATTRS=FALSE); names(g)<-c(x,y); for(z in other) g[[z]]<-at[[z]] %||% mean(c(b$lower[[z]],b$upper[[z]])); g<-g[,factors,drop=FALSE]
   D<-matrix(NA_real_,nrow(g),length(fits))
   for(i in seq_along(fits)) {
     nd<-g; if(!is.null(fits[[i]]$block)) nd[[fits[[i]]$block]]<-fits[[i]]$data[[fits[[i]]$block]][1]
     pr<-.rf_predict_mean(fits[[i]],nd); lim<-limits[[i]]
     D[,i]<-rsm_desirability(pr,goals[[i]],lim$low,lim$high,lim$target %||% NULL,lim$shape %||% 1)
   }
-  zero<-apply(D<=0,1,any); g$desirability<-0; ok<-!zero; if(any(ok)) g$desirability[ok]<-exp(rowSums(sweep(log(D[ok,,drop=FALSE]),2,importance,"*"))/sum(importance))
+  g$desirability <- apply(D, 1L, .rf_global_desirability, importance = importance)
   attr(g,"x")<-x; attr(g,"y")<-y; class(g)<-c("rsmFlow_desirability_surface",class(g)); g
 }
 

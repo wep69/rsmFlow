@@ -10,7 +10,7 @@ summary.rsmFlow_fit <- function(object, ...) {
   cat("rsmFlow fit summary\n\n")
   print(summary(object$model))
   cat("\nDesign audit\n")
-  print(rsm_design_audit(object))
+  if(ncol(stats::model.matrix(object$model))>1L) print(rsm_design_audit(object)) else cat("Intercept-only model: no term-collinearity audit.\n")
   invisible(object)
 }
 

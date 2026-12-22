@@ -5,7 +5,7 @@
 \alias{print.rsmFlow_canonical}
 \title{Canonical, steepest-direction and ridge analyses}
 \usage{
-rsm_canonical(object, tol = 1e-7)
+rsm_canonical(object, tol = 1e-7, ...)
 rsm_steepest(object, direction = c("ascent", "descent"), step = 0.1,
   n_steps = 10, start = NULL, standardized = TRUE)
 rsm_ridge(object, radii = seq(0.1, 1, by = 0.1), goal = c("max", "min"),
@@ -13,6 +13,7 @@ rsm_ridge(object, radii = seq(0.1, 1, by = 0.1), goal = c("max", "min"),
 }
 \arguments{
 \item{object}{An \code{rsmFlow_fit} object.}
+\item{...}{Reserved additional arguments.}
 \item{tol}{Relative tolerance for identifying near-flat canonical curvatures.}
 \item{direction}{Steepest ascent or descent.}
 \item{step}{Step size in standardized factor-range units when \code{standardized=TRUE}.}

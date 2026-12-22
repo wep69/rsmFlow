@@ -62,7 +62,7 @@ set.seed(11)
 d$y2 <- 15*d$N/(35+d$N)*d$P/(22+d$P) + rnorm(nrow(d),0,.12)
 fm2 <- rsm_nonlinear_fit(d,"y2",c("N","P"), model="michaelis_menten2",
   start="multistart", n_start=100, engine="nls")
-rsm_near_optimal(fm2, tolerance=.05)
+rsm_optimize(fm2, "max", "L-BFGS-B")
 
 ## Example 3: GA initial values when GA is installed
 if (requireNamespace("GA", quietly=TRUE)) {

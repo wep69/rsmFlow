@@ -36,6 +36,8 @@ Tier 3 is opt-in. `rsmFlow` does not automatically replace a second-order respon
 
 ## Specialist interoperability retained in Suggests
 
-- `vdg`, `OptimaRegion`, `desirability2`.
+- `OptimaRegion`, `desirability2` (the archived `vdg` is no longer a suggested dependency).
 
 The development version has native FDS/VDG summaries, bootstrap optimum regions, desirability, bounded optimization, and cross-engine decision tools. Direct adapters remain future interoperability work rather than hidden dependencies.
+
+Development 0.3.0.9002: optional `car` in Suggests is used only for numerical reference tests; the diagnostic implementation uses base R/stats.

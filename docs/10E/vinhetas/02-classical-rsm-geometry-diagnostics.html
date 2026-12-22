@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>rsmFlow: Classical RSM, Geometry, and Diagnostics</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">rsmFlow: Classical RSM, Geometry, and Diagnostics</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="current-ols-contracts-and-geometry">Current OLS contracts and
+geometry</h2>
+<p><strong>Learning objective.</strong> Fit a hierarchical polynomial
+and diagnose estimability, influence, prediction and canonical geometry
+in a common coded scale. Replication at each setting allows separation
+of pure error and lack of fit. A lack-of-fit test assumes independent
+homoscedastic Gaussian errors and adequate replication. Sequential ANOVA
+depends on term order; partial tests describe the stated model, not
+selection-adjusted inference.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-02, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>), <span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>), <span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>a <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>b <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">8</span><span class="sc">-</span>((N<span class="dv">-30</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-40</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_polynomial_coefficients</span>(f,<span class="at">units=</span><span class="st">&#39;original&#39;</span>)<span class="sc">$</span>coefficients</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_polynomial_anova</span>(f)<span class="sc">$</span>partial</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_design_audit</span>(f)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_collinearity</span>(f)<span class="sc">$</span>term_gvif</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">rsm_influence</span>(f)<span class="sc">$</span>rows)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_predict_original</span>(f,d[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,],<span class="at">interval=</span><span class="st">&#39;confidence&#39;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="fu">rsm_cv_polynomial</span>(f,<span class="at">folds=</span><span class="dv">5</span>,<span class="at">seed=</span><span class="dv">101</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>cv<span class="sc">$</span>fold_status</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical_details</span>(f)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_ridge_restricted</span>(f,<span class="at">radii=</span><span class="fu">c</span>(<span class="dv">0</span>,.<span class="dv">5</span>,<span class="dv">1</span>))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_geometry_audit</span>(f)<span class="sc">$</span>checks</span></code></pre></div>
+<p>The eigenstructure depends on scale; canonical details use
+standardized coordinates and report original coordinates. A stationary
+point may be external, nonunique or a saddle. Restricted ridge solutions
+respect the box; a numerical check is not a proof for arbitrary models.
+Retain hierarchy even if a parent term has a large p-value. Group
+repeated factor settings in CV and investigate influential observations
+without automatic removal. With fixed blocks, provide the block level
+for decisions; fixed blocks are not a random-effects model.</p>
+<p><strong>Síntese em português.</strong> Separar erro puro e falta de
+ajuste; interpretar testes parciais no modelo especificado; distinguir
+ponto estacionário de máximo restrito. A validação agrupada avalia novas
+condições experimentais.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<h1 id="classical-rsm-geometry-and-diagnostics">Classical RSM, geometry,
+and diagnostics</h1>
+<p><strong>Role in the vignette curriculum.</strong> This vignette owns
+hierarchical polynomial fitting, residual and influence diagnostics,
+lack of fit, canonical analysis, steepest paths, and ridge exploration.
+Design construction is covered in the design vignette; bounded decision
+optimization and uncertainty are covered separately.</p>
+<h2 id="classical-rsm-is-a-local-modeling-language">1. Classical RSM is
+a local modeling language</h2>
+<p>A second-order response surface is</p>
+<p>[ Y = _0 + <em>i <em>i x_i + <em>i </em>{ii}x_i^2 +
+</em>{i&lt;j}</em>{ij}x_i x_j + . ]</p>
+<p>The polynomial is especially useful for local exploration and
+optimization because its geometry is explicit. It should not
+automatically be interpreted as a mechanistic biological law.</p>
+<p>The package follows the classical RSM tradition exemplified by
+<code>rsm</code> <span class="citation" data-cites="Lenth2009">(Lenth
+2009)</span>, while adding a design-aware and decision-aware
+workflow.</p>
+<h2 id="load-the-agronomic-teaching-example">2. Load the agronomic
+teaching example</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;agronomy_rsm_nonorthogonal.csv&quot;</span>, <span class="at">package=</span><span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(p)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(dat)</span></code></pre></div>
+<h2 id="first-order-versus-second-order-models">3. First-order versus
+second-order models</h2>
+<h3 id="first-order">First order</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fo <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  dat,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">response=</span><span class="st">&quot;Yield&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors=</span><span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">order=</span><span class="dv">1</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fo)</span></code></pre></div>
+<p>A first-order model is appropriate for directional search when
+curvature is weak over the studied region.</p>
+<h3 id="second-order">Second order</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>so <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  dat,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">response=</span><span class="st">&quot;Yield&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors=</span><span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">order=</span><span class="dv">2</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(so)</span></code></pre></div>
+<p>A second-order model adds quadratic curvature and pairwise
+interactions.</p>
+<h2 id="hierarchy-is-deliberate">4. Hierarchy is deliberate</h2>
+<p>If a quadratic term (x_i^2) is retained, the corresponding linear
+term (x_i) should generally remain. If an interaction (x_i x_j) is
+retained, the main effects should generally remain.</p>
+<p>This hierarchy makes the model interpretable under changes of origin
+and supports coherent surface geometry.</p>
+<p><code>rsm_fit(order=2)</code> constructs the hierarchical
+second-order structure automatically.</p>
+<h2 id="ols-wls-and-robust-coefficient-estimation">5. OLS, WLS, and
+robust coefficient estimation</h2>
+<p>Ordinary least squares:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit_ols <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat, <span class="st">&quot;Yield&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>), <span class="at">order=</span><span class="dv">2</span>, <span class="at">estimator=</span><span class="st">&quot;ols&quot;</span>)</span></code></pre></div>
+<p>Power-weighted least squares:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fit_wls <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat, <span class="st">&quot;Yield&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>), <span class="at">order=</span><span class="dv">2</span>, <span class="at">estimator=</span><span class="st">&quot;wls_power&quot;</span>)</span></code></pre></div>
+<p>Robust coefficient estimation:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_rob <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat, <span class="st">&quot;Yield&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>), <span class="at">order=</span><span class="dv">2</span>, <span class="at">estimator=</span><span class="st">&quot;robust&quot;</span>)</span></code></pre></div>
+<h3 id="interpretation">Interpretation</h3>
+<p>Changing the estimator should solve a diagnosed problem, not serve as
+an automatic model-selection contest. Compare residual behavior,
+coefficient stability, and resulting decisions.</p>
+<h2 id="blocking">6. Blocking</h2>
+<p>When an experiment was blocked, encode that structure rather than
+treating the block effect as unexplained residual variation.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example if a column named Block is present:</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_block &lt;- rsm_fit(</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   dat_blocked,</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   response=&quot;Yield&quot;,</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   factors=c(&quot;N&quot;,&quot;K&quot;),</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   order=2,</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   block=&quot;Block&quot;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div>
+<p>The exact interpretation depends on the design. <code>rsmFlow</code>
+currently treats the block as part of the fixed model structure in this
+classical workflow; it is not a general mixed-model engine.</p>
+<h2 id="diagnose-before-interpreting-geometry">7. Diagnose before
+interpreting geometry</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">rsm_diagnostics</span>(so)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div>
+<p>Typical quantities include:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Diagnostic</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Residuals</td>
+<td>unexplained response pattern</td>
+</tr>
+<tr class="even">
+<td>Standardized residuals</td>
+<td>scale-adjusted departures</td>
+</tr>
+<tr class="odd">
+<td>Leverage</td>
+<td>unusual model-matrix positions</td>
+</tr>
+<tr class="even">
+<td>Cook’s distance</td>
+<td>influence on the fitted model</td>
+</tr>
+<tr class="odd">
+<td>RMSE/MAE</td>
+<td>descriptive fit error</td>
+</tr>
+<tr class="even">
+<td>R²</td>
+<td>fraction of variation represented in Gaussian polynomial fit</td>
+</tr>
+<tr class="odd">
+<td>Lack-of-fit result</td>
+<td>model structure versus pure-error replication, when available</td>
+</tr>
+</tbody>
+</table>
+<h2 id="residual-versus-fitted-plot">8. Residual-versus-fitted plot</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;residuals&quot;</span>)</span></code></pre></div>
+<p>Look for:</p>
+<ul>
+<li>curvature remaining in residuals;</li>
+<li>changing spread;</li>
+<li>groups or bands;</li>
+<li>isolated influential observations.</li>
+</ul>
+<p>Residuals should not be treated as a decorative final figure. They
+can invalidate the interpretation of the fitted surface.</p>
+<h2 id="normal-q-q-plot">9. Normal Q-Q plot</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;qq&quot;</span>)</span></code></pre></div>
+<p>Moderate tail deviations can occur by chance in small experiments.
+Combine the plot with the scientific scale, replication, and sensitivity
+analyses rather than treating a normality test as a binary gate.</p>
+<h2 id="leverage-and-cooks-distance">10. Leverage and Cook’s
+distance</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;leverage&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;cooks&quot;</span>)</span></code></pre></div>
+<p>High leverage is common at axial or extreme design points because
+those runs define curvature. A high-leverage point is not automatically
+an error.</p>
+<p>Investigate provenance before excluding any run.</p>
+<h2 id="lack-of-fit-and-pure-error">11. Lack of fit and pure error</h2>
+<p>If identical factor combinations were replicated, pure error can be
+separated from model lack of fit.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>lof <span class="ot">&lt;-</span> <span class="fu">rsm_lack_of_fit</span>(so)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>lof</span></code></pre></div>
+<h3 id="interpretation-1">Interpretation</h3>
+<p>A meaningful lack-of-fit signal means the current polynomial
+structure does not explain systematic variation beyond replicated
+experimental error.</p>
+<p>Possible responses include:</p>
+<ul>
+<li>transform or change response family;</li>
+<li>expand the model only with scientific justification;</li>
+<li>fit a biologically motivated nonlinear model;</li>
+<li>inspect a missing block/batch structure;</li>
+<li>reconsider the experimental region.</li>
+</ul>
+<p>Do not respond by optimizing the inadequate surface more
+aggressively.</p>
+<h2 id="visualize-the-mean-surface">12. Visualize the mean surface</h2>
+<p>For a three-factor model, fix one factor and view two at a time.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  so,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;contour&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  so,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;surface&quot;</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive=</span><span class="cn">TRUE</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Every conditional plot should state the fixed values of omitted
+factors.</p>
+<h2 id="canonical-analysis">13. Canonical analysis</h2>
+<p>A second-order surface can be written as</p>
+<p>[ y = _0 + ^ + ^. ]</p>
+<p>If (B) is nonsingular, the stationary point is</p>
+<p>[ _s = -^{-1}b. ]</p>
+<p>Run:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>can <span class="ot">&lt;-</span> <span class="fu">rsm_canonical</span>(so)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>can</span></code></pre></div>
+<p>Inspect:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>can<span class="sc">$</span>stationary_point</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>can<span class="sc">$</span>eigenvalues</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>can<span class="sc">$</span>nature</span></code></pre></div>
+<h2 id="classify-the-stationary-point">14. Classify the stationary
+point</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Eigenvalue pattern</th>
+<th>Geometry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>all negative</td>
+<td>local maximum</td>
+</tr>
+<tr class="even">
+<td>all positive</td>
+<td>local minimum</td>
+</tr>
+<tr class="odd">
+<td>mixed signs</td>
+<td>saddle</td>
+</tr>
+<tr class="even">
+<td>one or more near zero</td>
+<td>ridge / nearly flat direction</td>
+</tr>
+</tbody>
+</table>
+<p>This classification describes the mathematical surface around the
+stationary point. It does not guarantee that the point lies inside the
+experimental bounds.</p>
+<h2 id="plot-canonical-directions">15. Plot canonical directions</h2>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;canonical&quot;</span>)</span></code></pre></div>
+<p>Canonical axes can reveal directions of strong and weak curvature
+that are hidden by the original factor axes.</p>
+<h2 id="a-synthetic-maximum-for-teaching">16. A synthetic maximum for
+teaching</h2>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">410</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">seq</span>(<span class="dv">40</span>,<span class="dv">160</span>,<span class="at">length.out=</span><span class="dv">7</span>), <span class="at">each=</span><span class="dv">7</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">seq</span>(<span class="dv">20</span>,<span class="dv">100</span>,<span class="at">length.out=</span><span class="dv">7</span>), <span class="at">times=</span><span class="dv">7</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="dv">12</span> <span class="sc">-</span> <span class="fl">0.00025</span><span class="sc">*</span>(N<span class="dv">-110</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">0.00055</span><span class="sc">*</span>(P<span class="dv">-62</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(N),<span class="dv">0</span>,<span class="fl">0.08</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>max_dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(N,P,Y)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>max_fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(max_dat,<span class="st">&quot;Y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;P&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(max_fit)</span></code></pre></div>
+<p>Expected interpretation: both principal curvatures should be negative
+and the stationary point should be near the designed peak.</p>
+<h2 id="a-synthetic-saddle-for-teaching">17. A synthetic saddle for
+teaching</h2>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">411</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">60</span>,<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">60</span>,<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span><span class="sc">*</span>x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">1.5</span><span class="sc">*</span>x2<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>,<span class="dv">0</span>,<span class="fl">0.08</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>saddle_dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(x1,x2,y)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>saddle_fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(saddle_dat,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(saddle_fit)</span></code></pre></div>
+<p>A saddle is neither a maximum nor a minimum. Searching for “the
+optimum” without first understanding this geometry can be
+misleading.</p>
+<h2 id="steepest-ascent">18. Steepest ascent</h2>
+<p>A first-order model provides a gradient direction.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fo2 <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(max_dat,<span class="st">&quot;Y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;P&quot;</span>),<span class="at">order=</span><span class="dv">1</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>path_up <span class="ot">&lt;-</span> <span class="fu">rsm_steepest</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  fo2,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">direction=</span><span class="st">&quot;ascent&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">step=</span><span class="fl">0.10</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_steps=</span><span class="dv">12</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">standardized=</span><span class="cn">TRUE</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>path_up</span></code></pre></div>
+<h3 id="interpretation-2">Interpretation</h3>
+<p>Steepest ascent is a sequential-experiment tool. The usual logic
+is:</p>
+<ol type="1">
+<li>fit a local first-order surface;</li>
+<li>move along the estimated ascent direction;</li>
+<li>conduct real runs along the path;</li>
+<li>stop when response no longer improves;</li>
+<li>center a new curvature experiment near the promising region.</li>
+</ol>
+<p>Predictions along the path do not replace real sequential runs.</p>
+<h2 id="steepest-descent">19. Steepest descent</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>path_down <span class="ot">&lt;-</span> <span class="fu">rsm_steepest</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  fo2,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">direction=</span><span class="st">&quot;descent&quot;</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">step=</span><span class="fl">0.10</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_steps=</span><span class="dv">12</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Useful when the scientific objective is minimization, such as
+disease, contamination, energy use, or residual concentration.</p>
+<h2 id="ridge-analysis">20. Ridge analysis</h2>
+<p>When the stationary point is outside the experimental region or
+curvature is weak, explore best response on expanding radii around a
+reference center.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>ridge <span class="ot">&lt;-</span> <span class="fu">rsm_ridge</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  so,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">radii=</span><span class="fu">seq</span>(<span class="fl">0.1</span>,<span class="fl">1.0</span>,<span class="at">by=</span><span class="fl">0.1</span>),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_starts=</span><span class="dv">30</span>,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">412</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>ridge</span></code></pre></div>
+<h3 id="interpretation-3">Interpretation</h3>
+<p>Ridge analysis separates two questions:</p>
+<ul>
+<li>What is the local canonical geometry?</li>
+<li>What is the best fitted response at increasing distance from the
+center?</li>
+</ul>
+<p>This is particularly useful for elongated or weakly curved
+surfaces.</p>
+<h2 id="profiles-and-conditional-interpretation">21. Profiles and
+conditional interpretation</h2>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>prof <span class="ot">&lt;-</span> <span class="fu">rsm_profile</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  so,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">factor=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">K=</span><span class="fu">median</span>(dat<span class="sc">$</span>K),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">100</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prof)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  so,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;profile&quot;</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">K=</span><span class="fu">median</span>(dat<span class="sc">$</span>K), <span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation))</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A profile is conditional on the fixed values of all other factors. It
+should not be described as a marginal causal effect without additional
+design assumptions.</p>
+<h2 id="perturbation-plot">22. Perturbation plot</h2>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_perturbation</span>(so)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(so, <span class="at">type=</span><span class="st">&quot;perturbation&quot;</span>)</span></code></pre></div>
+<p>Perturbation curves compare local response sensitivity around a
+common reference point. They are not global variable-importance
+scores.</p>
+<h2 id="model-comparison-fo-versus-so">23. Model comparison: FO versus
+SO</h2>
+<p>Cross-validation can complement geometry and diagnostics.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>cv_fo <span class="ot">&lt;-</span> <span class="fu">rsm_cv</span>(fo, <span class="at">folds=</span><span class="dv">5</span>, <span class="at">repeats=</span><span class="dv">10</span>, <span class="at">seed=</span><span class="dv">413</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>cv_so <span class="ot">&lt;-</span> <span class="fu">rsm_cv</span>(so, <span class="at">folds=</span><span class="dv">5</span>, <span class="at">repeats=</span><span class="dv">10</span>, <span class="at">seed=</span><span class="dv">413</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>cv_fo</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>cv_so</span></code></pre></div>
+<p>If the second-order model does not improve predictive performance and
+curvature is weak, a simpler first-order representation can remain
+scientifically preferable.</p>
+<h2 id="three-interpretation-scenarios">24. Three interpretation
+scenarios</h2>
+<h3 id="scenario-a-interior-maximum">Scenario A: interior maximum</h3>
+<p>Report stationary coordinates, negative eigenvalues, bounded
+confirmation, prediction precision, and uncertainty.</p>
+<h3 id="scenario-b-stationary-point-outside-the-region">Scenario B:
+stationary point outside the region</h3>
+<p>Do not extrapolate the mathematical maximum as an experimental
+recommendation. Continue with bounded optimization and possibly a new
+sequential design.</p>
+<h3 id="scenario-c-saddle-or-ridge">Scenario C: saddle or ridge</h3>
+<p>Do not force a “maximum” narrative. Use ridge/search-path tools and
+reconsider the experimental region.</p>
+<h2 id="common-mistakes">25. Common mistakes</h2>
+<ol type="1">
+<li>Interpreting coefficients before checking hierarchy and design
+correlation.</li>
+<li>Treating a statistically significant quadratic term as proof of an
+interior optimum.</li>
+<li>Calling a saddle point an optimum.</li>
+<li>Optimizing a model with clear lack of fit.</li>
+<li>Removing axial runs simply because they have high leverage.</li>
+<li>Reporting a conditional 2D slice as if all other factors varied
+freely.</li>
+<li>Confusing canonical geometry with a constrained operational
+decision.</li>
+</ol>
+<h2 id="minimum-reporting-checklist">26. Minimum reporting
+checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Model order and hierarchy
+reported.</label></li>
+<li><label><input type="checkbox" />Factor coding/natural scale
+stated.</label></li>
+<li><label><input type="checkbox" />Estimator identified.</label></li>
+<li><label><input type="checkbox" />Block term reported where
+used.</label></li>
+<li><label><input type="checkbox" />Residual diagnostics
+examined.</label></li>
+<li><label><input type="checkbox" />Lack of fit reported when pure-error
+replication exists.</label></li>
+<li><label><input type="checkbox" />Influential runs investigated rather
+than automatically deleted.</label></li>
+<li><label><input type="checkbox" />Stationary point coordinates
+reported.</label></li>
+<li><label><input type="checkbox" />Canonical eigenvalues/classification
+reported.</label></li>
+<li><label><input type="checkbox" />Whether stationary point lies inside
+the experimental region stated.</label></li>
+<li><label><input type="checkbox" />Conditional values reported for 2D
+slices of higher-dimensional models.</label></li>
+<li><label><input type="checkbox" />Extrapolation clearly separated from
+interpolation.</label></li>
+</ul>
+<h2 id="where-to-go-next">27. Where to go next</h2>
+<p>If Gaussian polynomial assumptions are inappropriate or biological
+saturation is central, continue to <strong>GLM and Nonlinear Response
+Surfaces</strong>. If model adequacy is acceptable and the next question
+is a decision, continue to <strong>Optimization, Uncertainty, and
+Economics</strong>.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-Lenth2009" class="csl-entry" role="listitem">
+Lenth, Russell V. 2009. <span>“Response-Surface Methods in r, Using
+Rsm.”</span> <em>Journal of Statistical Software</em> 32 (7): 1–17. <a
+href="https://doi.org/10.18637/jss.v032.i07">https://doi.org/10.18637/jss.v032.i07</a>.
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>rsmFlow: Optimization, Optimum Uncertainty, and Economics</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">rsmFlow: Optimization, Optimum Uncertainty, and
+Economics</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="technical-and-economic-extremes-with-bootstrap">Technical and
+economic extremes with bootstrap</h2>
+<p><strong>Learning objective.</strong> Compare a technical maximum and
+a margin maximum in original units. Use the common simulated independent
+fertilization data. If yield is in t/ha, the price 1000 is currency/t,
+and factor costs 3 and 2 are currency/kg; fixed cost is currency/ha.
+These are hypothetical, not market prices. The cost baseline defaults to
+lower bounds; changing baseline shifts the margin but not the maximizing
+coordinates under linear costs.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-04, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>), <span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>), <span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>a <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>b <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">8</span><span class="sc">-</span>((N<span class="dv">-30</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-40</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">rsm_efficiency_extrema</span>(f,<span class="at">response_price=</span><span class="dv">1000</span>,<span class="at">factor_cost=</span><span class="fu">c</span>(<span class="at">N=</span><span class="dv">3</span>,<span class="at">P=</span><span class="dv">2</span>),<span class="at">fixed_cost=</span><span class="dv">200</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>e<span class="sc">$</span>technical<span class="sc">$</span>maximum</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>e<span class="sc">$</span>economic<span class="sc">$</span>maximum</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_economic_sensitivity</span>(f,<span class="fu">c</span>(<span class="dv">800</span>,<span class="dv">1000</span>,<span class="dv">1200</span>),<span class="fu">c</span>(<span class="at">N=</span><span class="dv">3</span>,<span class="at">P=</span><span class="dv">2</span>))<span class="sc">$</span>summary</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>legacy <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_box_extrema</span>(legacy,<span class="at">response_price=</span><span class="dv">1000</span>,<span class="at">factor_cost=</span><span class="fu">c</span>(<span class="at">N=</span><span class="dv">3</span>,<span class="at">P=</span><span class="dv">2</span>))<span class="sc">$</span>maximum</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>b0 <span class="ot">&lt;-</span> <span class="fu">rsm_bootstrap_extrema</span>(legacy,<span class="at">B=</span><span class="dv">39</span>,<span class="at">seed=</span><span class="dv">104</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>b0<span class="sc">$</span>intervals</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">rsm_bootstrap_polynomial</span>(f,<span class="at">B=</span><span class="dv">39</span>,<span class="at">method=</span><span class="st">&#39;residual&#39;</span>,<span class="at">seed=</span><span class="dv">104</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                             <span class="at">response_price=</span><span class="dv">1000</span>,<span class="at">factor_cost=</span><span class="fu">c</span>(<span class="at">N=</span><span class="dv">3</span>,<span class="at">P=</span><span class="dv">2</span>))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>b<span class="sc">$</span>intervals</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(b<span class="sc">$</span>status)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_bootstrap_intervals</span>(b<span class="sc">$</span>estimate,b<span class="sc">$</span>replicates)</span></code></pre></div>
+<p>The modern extrema return original doses for a coded fit; the legacy
+helper uses analysis units. The bootstrap size 39 is a computational
+demonstration, not adequate precision for publication. Residual and
+parametric methods assume independent homoscedastic errors; the latter
+also assumes Gaussian errors. Pairs can alter the design. BCa requires a
+regular custom statistic and justified iid unblocked pairs in this
+implementation; default optimum coordinates can be nonregular. Marginal
+intervals do not constitute a joint confidence set <span
+class="citation" data-cites="Wan2016">(Wan et al. 2016)</span>. In the
+phase 09D pilot, several settings showed below-nominal percentile
+coverage. Confirm a proposed dose in a new experiment.</p>
+<p><strong>Síntese em português.</strong> Usar preços e custos nas
+unidades originais, explicitar a referência de custo e não confundir
+ótimo técnico com econômico. Relatar falhas, massa na fronteira e
+limitações de cobertura.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<h1 id="optimization-optimum-uncertainty-and-economics">Optimization,
+optimum uncertainty, and economics</h1>
+<p><strong>Role in the vignette curriculum.</strong> This deep dive owns
+constrained optimization, target search, optimizer comparison,
+uncertainty in optimum coordinates, joint regions, near-optimal
+operating zones, uncertainty-aware optimization, optimum stability, and
+biological-versus-economic decisions. Multiresponse trade-offs are
+developed in the next vignette.</p>
+<h2 id="an-optimum-is-an-estimated-decision-not-a-fact">1. An optimum is
+an estimated decision, not a fact</h2>
+<p>A response-surface optimum depends on:</p>
+<ul>
+<li>model specification;</li>
+<li>estimated parameters;</li>
+<li>factor bounds;</li>
+<li>optimization objective;</li>
+<li>optimizer behavior;</li>
+<li>uncertainty in the fitted surface.</li>
+</ul>
+<p>Therefore, a defensible analysis reports more than one coordinate
+vector.</p>
+<p>For optimum inference, uncertainty in the factor settings themselves
+is central <span class="citation" data-cites="Wan2016">(Wan et al.
+2016)</span>.</p>
+<h2 id="load-and-fit-the-agronomic-example">2. Load and fit the
+agronomic example</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>,<span class="st">&quot;agronomy_rsm_nonorthogonal.csv&quot;</span>,<span class="at">package=</span><span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(p)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat,<span class="st">&quot;Yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_diagnostics</span>(fit)</span></code></pre></div>
+<p>Only continue if model adequacy is scientifically acceptable.</p>
+<h2 id="stationary-geometry-versus-bounded-decision">3. Stationary
+geometry versus bounded decision</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>can <span class="ot">&lt;-</span> <span class="fu">rsm_canonical</span>(fit)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>can</span></code></pre></div>
+<p>The stationary point solves the unconstrained quadratic geometry. The
+operational decision is restricted to feasible bounds.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">601</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>opt</span></code></pre></div>
+<h3 id="interpretation">Interpretation</h3>
+<p>If the bounded optimum lies on a factor limit, report that
+explicitly. A boundary optimum means the experiment supports a best
+point <strong>within the tested region</strong>, not necessarily a
+global biological maximum.</p>
+<h2 id="explicit-bounds">4. Explicit bounds</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> <span class="fu">c</span>(<span class="at">N =</span> <span class="fu">min</span>(dat<span class="sc">$</span>N), <span class="at">K =</span> <span class="fu">min</span>(dat<span class="sc">$</span>K), <span class="at">Irrigation =</span> <span class="fu">min</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">upper =</span> <span class="fu">c</span>(<span class="at">N =</span> <span class="fu">max</span>(dat<span class="sc">$</span>N), <span class="at">K =</span> <span class="fu">max</span>(dat<span class="sc">$</span>K), <span class="at">Irrigation =</span> <span class="fu">max</span>(dat<span class="sc">$</span>Irrigation))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>opt_b <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">bounds=</span>b</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use tighter bounds when engineering, agronomic, regulatory, or safety
+constraints restrict the feasible operating region.</p>
+<h2 id="grid-search">5. Grid search</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>opt_grid <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;grid&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid_n=</span><span class="dv">41</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Grid search is transparent and useful for teaching and verification,
+but resolution grows rapidly with dimensionality.</p>
+<h2 id="l-bfgs-b">6. L-BFGS-B</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>opt_lbfgs <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Efficient for smooth bounded surfaces.</p>
+<h2 id="genetic-algorithm">7. Genetic algorithm</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>opt_ga <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;GA&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">602</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ga_control=</span><span class="fu">list</span>(<span class="at">popSize=</span><span class="dv">100</span>,<span class="at">maxiter=</span><span class="dv">400</span>,<span class="at">run=</span><span class="dv">80</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use a stochastic global search when multimodality or difficult
+constraints make local search less reliable. Freeze the seed for
+reproducibility.</p>
+<h2 id="hybrid-optimization">8. Hybrid optimization</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>opt_hybrid <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">602</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Hybrid optimization combines global exploration with local
+refinement.</p>
+<h2 id="compare-all-methods">9. Compare all methods</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>all_opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;all&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">602</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>all_opt</span></code></pre></div>
+<h3 id="interpretation-1">Interpretation</h3>
+<p>Agreement among methods on a smooth surface increases confidence in
+numerical optimization. Disagreement should trigger inspection of flat
+ridges, multiple local extrema, scaling, and bounds.</p>
+<h2 id="minimize-a-response">10. Minimize a response</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example for disease or contaminant concentration:</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># rsm_optimize(disease_fit, goal=&quot;min&quot;, method=&quot;hybrid&quot;, seed=603)</span></span></code></pre></div>
+<p>The same framework applies to maximization and minimization.</p>
+<h2 id="hit-a-target-instead-of-maxmin">11. Hit a target instead of
+max/min</h2>
+<p>Suppose a response should be near a quality target rather than as
+large as possible.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>opt_target <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;target&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">target=</span><span class="dv">85</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">604</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Target optimization is useful for pH, firmness, concentration,
+moisture, and quality specifications.</p>
+<h2 id="why-optimum-coordinates-are-uncertain">12. Why optimum
+coordinates are uncertain</h2>
+<p>If fitted coefficients are random, the optimum is a derived random
+quantity:</p>
+<p>[ _{opt}=h(). ]</p>
+<p>A coefficient table does not directly quantify uncertainty in
+(h()).</p>
+<h2 id="bootstrap-coefficient-simulation-optimum-uncertainty">13.
+Bootstrap / coefficient-simulation optimum uncertainty</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>unc <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_ci</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimum=</span>opt_hybrid,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">B=</span><span class="dv">999</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf=</span>.<span class="dv">95</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer=</span><span class="st">&quot;L-BFGS-B&quot;</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">605</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>unc</span></code></pre></div>
+<p>Inspect successful and failed re-optimizations. Failed replicates are
+information about numerical or model instability and should not be
+silently discarded.</p>
+<h2 id="plot-the-optimum-cloud">14. Plot the optimum cloud</h2>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot_optimum_uncertainty</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  unc,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf=</span>.<span class="dv">95</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>For three-factor models, plot multiple 2D projections or conditional
+summaries.</p>
+<h3 id="interpretation-2">Interpretation</h3>
+<p>An elongated cloud indicates correlated uncertainty in factor
+settings. A cloud concentrated on a boundary can indicate truncation by
+the feasible region rather than precise knowledge of an unconstrained
+biological optimum.</p>
+<h2 id="joint-optimum-region">15. Joint optimum region</h2>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_region</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  unc,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors=</span><span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf=</span>.<span class="dv">95</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">300</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(reg)</span></code></pre></div>
+<p>The current implementation is an approximate region based on the
+bootstrap/simulation distribution; it should not be described as an
+exact Fieller-type confidence set.</p>
+<h2 id="near-optimal-region">16. Near-optimal region</h2>
+<p>A practical operating zone can be more useful than a single
+point.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>near <span class="ot">&lt;-</span> <span class="fu">rsm_near_optimal</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimum=</span>opt_hybrid,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance=</span>.<span class="dv">05</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">n=</span><span class="dv">41</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_points=</span><span class="dv">150000</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">606</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(near)</span></code></pre></div>
+<p>For maximization, a 5% tolerance represents points with fitted
+response close to the best fitted response under the function’s
+definition.</p>
+<h3 id="interpretation-3">Interpretation</h3>
+<p>Near-optimal regions can reveal opportunities to:</p>
+<ul>
+<li>reduce input without substantial yield loss;</li>
+<li>choose settings less sensitive to operational error;</li>
+<li>avoid poorly predicted boundaries;</li>
+<li>trade small response losses for economic or environmental
+benefits.</li>
+</ul>
+<h2 id="optimum-stability">17. Optimum stability</h2>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>stab <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_stability</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  unc,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance=</span>.<span class="dv">10</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>stab</span></code></pre></div>
+<p>This asks whether uncertainty replicates stay within a practically
+acceptable neighborhood of the reference decision.</p>
+<h2 id="uncertainty-aware-optimization">18. Uncertainty-aware
+optimization</h2>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>rob <span class="ot">&lt;-</span> <span class="fu">rsm_robust_optimize</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal=</span><span class="st">&quot;max&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">lambda=</span><span class="fl">1.96</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">607</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>rob</span></code></pre></div>
+<p>This penalizes poorly supported high predictions according to the
+package’s uncertainty criterion.</p>
+<h3 id="interpretation-4">Interpretation</h3>
+<p>A conservative optimum can be preferable when the apparent peak is
+located in a region of high prediction uncertainty.</p>
+<h2 id="visual-comparison-of-fitted-and-conservative-decisions">19.
+Visual comparison of fitted and conservative decisions</h2>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_plot</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type=</span><span class="st">&quot;contour&quot;</span>,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x=</span><span class="st">&quot;N&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="st">&quot;K&quot;</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">at=</span><span class="fu">list</span>(<span class="at">Irrigation=</span><span class="fu">median</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimum=</span>opt_hybrid</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Add the uncertainty-aware point in a custom <code>ggplot2</code>
+layer when preparing publication figures.</p>
+<h2 id="economic-optimization">20. Economic optimization</h2>
+<p>Biological maximum:</p>
+<p>[ _{x}y(x). ]</p>
+<p>Economic objective:</p>
+<p>[ _{x}. ]</p>
+<p>Here (x_{i,0}) is a baseline at which incremental factor cost
+begins.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>eco <span class="ot">&lt;-</span> <span class="fu">rsm_economic_optimum</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  fit,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">response_price=</span><span class="dv">12</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">factor_cost=</span><span class="fu">c</span>(</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">N=</span><span class="fl">0.80</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">K=</span><span class="fl">0.55</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Irrigation=</span><span class="dv">35</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">fixed_cost=</span><span class="dv">120</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline=</span><span class="fu">c</span>(</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">N=</span><span class="fu">min</span>(dat<span class="sc">$</span>N),</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">K=</span><span class="fu">min</span>(dat<span class="sc">$</span>K),</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">Irrigation=</span><span class="fu">min</span>(dat<span class="sc">$</span>Irrigation)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span>,</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">608</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>eco</span></code></pre></div>
+<h2 id="why-baseline-matters">21. Why baseline matters</h2>
+<p>Using incremental input above a baseline prevents nonsensical
+negative costs when factors are coded around zero. Economic assumptions
+should be stated in natural units.</p>
+<h2 id="biological-versus-economic-optimum">22. Biological versus
+economic optimum</h2>
+<p>Report both:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>eco<span class="sc">$</span>biological_optimum</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>eco<span class="sc">$</span>solution</span></code></pre></div>
+<h3 id="interpretation-5">Interpretation</h3>
+<p>The economic optimum can use less input than the biological maximum
+because the marginal response no longer pays for the marginal input.</p>
+<p>This is a decision consequence, not evidence that the biological
+model was wrong.</p>
+<h2 id="sensitivity-to-price-assumptions">23. Sensitivity to price
+assumptions</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>prices <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>,<span class="dv">10</span>,<span class="dv">12</span>,<span class="dv">15</span>,<span class="dv">20</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>sens <span class="ot">&lt;-</span> <span class="fu">lapply</span>(prices, <span class="cf">function</span>(py) {</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  ans <span class="ot">&lt;-</span> <span class="fu">rsm_economic_optimum</span>(</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    fit,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">response_price=</span>py,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">factor_cost=</span><span class="fu">c</span>(<span class="at">N=</span>.<span class="dv">80</span>,<span class="at">K=</span>.<span class="dv">55</span>,<span class="at">Irrigation=</span><span class="dv">35</span>),</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">fixed_cost=</span><span class="dv">120</span>,</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">baseline=</span><span class="fu">c</span>(<span class="at">N=</span><span class="fu">min</span>(dat<span class="sc">$</span>N),<span class="at">K=</span><span class="fu">min</span>(dat<span class="sc">$</span>K),<span class="at">Irrigation=</span><span class="fu">min</span>(dat<span class="sc">$</span>Irrigation)),</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">&quot;L-BFGS-B&quot;</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">data.frame</span>(<span class="at">price=</span>py), <span class="fu">as.data.frame</span>(<span class="fu">as.list</span>(ans<span class="sc">$</span>solution)), <span class="fu">data.frame</span>(<span class="at">profit=</span>ans<span class="sc">$</span>profit))</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind,sens)</span></code></pre></div>
+<h3 id="interpretation-6">Interpretation</h3>
+<p>An economic optimum without sensitivity to uncertain prices can be
+less informative than a near-optimal economic region across plausible
+prices.</p>
+<h2 id="boundary-optima-need-explicit-language">24. Boundary optima need
+explicit language</h2>
+<p>If any optimal coordinate equals its lower or upper bound, write:</p>
+<blockquote>
+<p>“The best fitted setting within the experimental region occurred on
+the upper N boundary.”</p>
+</blockquote>
+<p>Do not write:</p>
+<blockquote>
+<p>“The true optimum N rate is the upper tested dose.”</p>
+</blockquote>
+<p>The first is supported by the experiment. The second extrapolates
+beyond the evidence.</p>
+<h2 id="uncertainty-method-depends-on-model-family">25. Uncertainty
+method depends on model family</h2>
+<p>For Gaussian polynomial models, coefficient simulation and
+bootstrap-style workflows are natural.</p>
+<p>For likelihood GLMs, parametric simulate/refit/re-optimize is
+preferred where implemented.</p>
+<p>For quasi families, asymptotic coefficient simulation is more
+appropriate than pretending a full likelihood exists.</p>
+<p>For nonlinear models, refit bootstrap is preferable when the error
+model supports it; generalized nonlinear variance/correlation structures
+need additional care.</p>
+<p>Always inspect the <code>method</code> stored in the uncertainty
+object.</p>
+<h2 id="three-decision-scenarios">26. Three decision scenarios</h2>
+<h3 id="scenario-a-sharp-interior-maximum">Scenario A: sharp interior
+maximum</h3>
+<p>Expect a compact optimum cloud and relatively small near-optimal
+zone.</p>
+<h3 id="scenario-b-broad-plateau">Scenario B: broad plateau</h3>
+<p>Expect large coordinate uncertainty but potentially stable predicted
+response. Report an operating zone rather than one coordinate.</p>
+<h3 id="scenario-c-boundary-optimum">Scenario C: boundary optimum</h3>
+<p>Expect truncation. Consider a new experiment beyond the current
+boundary only if scientifically feasible and safe.</p>
+<h2 id="three-complete-code-recipes">27. Three complete code
+recipes</h2>
+<h3 id="classical-yield-maximum">Classical yield maximum</h3>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dat,<span class="st">&quot;Yield&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;K&quot;</span>,<span class="st">&quot;Irrigation&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(fit,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,<span class="at">seed=</span><span class="dv">700</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>unc <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_ci</span>(fit,<span class="at">optimum=</span>opt,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">700</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>near <span class="ot">&lt;-</span> <span class="fu">rsm_near_optimal</span>(fit,<span class="at">optimum=</span>opt,<span class="at">tolerance=</span>.<span class="dv">05</span>,<span class="at">seed=</span><span class="dv">700</span>)</span></code></pre></div>
+<h3 id="glm-pest-minimum">GLM pest minimum</h3>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pest_fit &lt;- rsm_glm_fit(pest,&quot;Count&quot;,c(&quot;Dose&quot;,&quot;Time&quot;),family=poisson())</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># pest_opt &lt;- rsm_optimize(pest_fit,goal=&quot;min&quot;,scale=&quot;response&quot;)</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co"># pest_unc &lt;- rsm_optimum_ci(pest_fit,pest_opt,B=999,seed=701)</span></span></code></pre></div>
+<h3 id="nonlinear-fertilizer-maximum">Nonlinear fertilizer maximum</h3>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># nl_fit &lt;- rsm_nonlinear_fit(nd,&quot;Yield&quot;,c(&quot;N&quot;,&quot;P&quot;),</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   model=&quot;mitscherlich2_product&quot;,start=&quot;ga&quot;,seed=702)</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># nl_opt &lt;- rsm_optimize(nl_fit,goal=&quot;max&quot;,method=&quot;hybrid&quot;,seed=702)</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co"># nl_unc &lt;- rsm_optimum_ci(nl_fit,nl_opt,B=999,seed=702)</span></span></code></pre></div>
+<h2 id="common-mistakes">28. Common mistakes</h2>
+<ol type="1">
+<li>Reporting the unconstrained stationary point as a feasible
+recommendation.</li>
+<li>Ignoring boundary status.</li>
+<li>Giving optimum coordinates without uncertainty.</li>
+<li>Hiding failed bootstrap/refit replicates.</li>
+<li>Treating a covariance ellipse approximation as an exact confidence
+region.</li>
+<li>Reporting a single point when a broad near-optimal zone exists.</li>
+<li>Optimizing a model that failed diagnostics.</li>
+<li>Using economic costs on coded units without defining a natural-unit
+baseline.</li>
+<li>Treating one price scenario as permanent truth.</li>
+</ol>
+<h2 id="minimum-reporting-checklist">29. Minimum reporting
+checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Objective (<code>max</code>,
+<code>min</code>, <code>target</code>) stated.</label></li>
+<li><label><input type="checkbox" />Factor bounds stated in natural
+units.</label></li>
+<li><label><input type="checkbox" />Optimization method
+reported.</label></li>
+<li><label><input type="checkbox" />Random seed reported for stochastic
+optimization.</label></li>
+<li><label><input type="checkbox" />Boundary coordinates
+identified.</label></li>
+<li><label><input type="checkbox" />Uncertainty method, B, and
+confidence level reported.</label></li>
+<li><label><input type="checkbox" />Failed uncertainty replicates
+reported.</label></li>
+<li><label><input type="checkbox" />Joint region described as
+approximate when appropriate.</label></li>
+<li><label><input type="checkbox" />Near-optimal tolerance
+defined.</label></li>
+<li><label><input type="checkbox" />Stability criterion
+defined.</label></li>
+<li><label><input type="checkbox" />Economic price/cost units
+stated.</label></li>
+<li><label><input type="checkbox" />Cost baseline stated.</label></li>
+<li><label><input type="checkbox" />Biological and economic optima
+distinguished.</label></li>
+<li><label><input type="checkbox" />Price/cost sensitivity considered
+when decisions depend strongly on them.</label></li>
+</ul>
+<h2 id="where-to-go-next">30. Where to go next</h2>
+<p>Continue to <strong>Multiresponse Optimization and Tier 3</strong>
+when several responses conflict or when simple response-surface engines
+do not adequately represent the predictive structure.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-Wan2016" class="csl-entry" role="listitem">
+Wan, Fang, Wei Liu, Frank Bretz, and Yang Han. 2016. <span>“Confidence
+Sets for Optimal Factor Levels of a Response Surface.”</span>
+<em>Biometrics</em> 72 (4): 1285–93. <a
+href="https://doi.org/10.1111/biom.12500">https://doi.org/10.1111/biom.12500</a>.
+</div>
+</div>
+</body>
+</html>

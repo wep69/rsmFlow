@@ -1,0 +1,178 @@
+---
+title: "Agronomic response surfaces: hierarchical fitting and extrema"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Agronomic response surfaces: hierarchical fitting and extrema}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE, eval=TRUE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, dpi=120, eval=FALSE, error=FALSE)
+```
+
+**Development version 0.99.1.9000.** The main example is configured for R execution on build; its output has not been executed or verified in the development environment. The supplementary recipes are preserved for local, individual validation (not automatic execution).
+
+## Integrated agronomic experiment
+
+**Learning objective.** Analyze a simulated complete block experiment with randomization assumed (the generated rows are in standard order) with 25 fertilizer settings in four hypothetical blocks. Each plot is an independent experimental unit within a block; yield is in t/ha, rates in kg/ha. Block is modeled as an additive fixed effect, not a random effect. This design cannot support arbitrary within-plot repeated measures. The residual reference for the lack-of-fit partition can include block-by-setting interaction.
+
+```{r current-08, eval=TRUE}
+library(rsmFlow)
+set.seed(108)
+d <- expand.grid(N=c(0,25,50,75,100),P=c(0,12.5,25,37.5,50),block=factor(LETTERS[1:4]))
+d$yield <- with(d,10-((N-60)/50)^2-((P-20)/25)^2+.12*(as.integer(block)-1))+rnorm(nrow(d),0,.1)
+full <- rsm_fit_polynomial(d,'yield',c('N','P'),block='block',coding='auto',select=FALSE)
+selected <- rsm_fit_polynomial(d,'yield',c('N','P'),block='block',coding='auto',select=TRUE,selection_method='AICc')
+rsm_fit_statistics(full)
+head(selected$selection_candidates)
+rsm_cv_polynomial(selected,folds=5,selection='reselect',seed=108)$fold_status
+rsm_predict_original(full,data.frame(N=50,P=25,block=factor('A',levels=levels(d$block))),interval='confidence')
+rsm_efficiency_extrema(full,block_level='A')$technical$maximum
+legacy <- rsm_fit(d,'yield',c('N','P'),block='block')
+summary(legacy)
+```
+Report selected and fixed specifications separately. Group factor settings across blocks in predictive validation; use the fixed model for conventional inference. Predict for an explicit observed block, and note that these fitted levels are not a population distribution of blocks. Investigate residual structure before recommending confirmation experiments. Report the original-unit optimum, feasibility and uncertainty; do not interpret a significant term as a treatment recommendation.
+
+**Síntese em português.** Exemplo simulado de adubação com blocos fixos. Comparar seleção hierárquica e ajuste completo, validar por condições agrupadas e explicitar o bloco nas predições e nos ótimos.
+
+```{r current-session, eval=TRUE}
+sessionInfo()
+```
+
+# Supplementary recipes and methodological background
+
+The following earlier examples are retained for reference. Check their arguments against installed help, run in order in a separate session, and install optional engines as needed. These are not a second executed workflow.
+
+
+This example uses simulated fertilizer rates and two responses, not field data.
+Model selection is exploratory; ordinary p-values and bootstrap intervals conditional
+on the selected formula do not include model-search uncertainty.
+
+```{r}
+library(rsmFlow)
+set.seed(42)
+d <- expand.grid(N=c(40,80,120), K=c(30,60,90), replicate=1:4)
+d$yield <- 5 + .04*d$N - .00023*d$N^2 + .02*d$K - .00016*d$K^2 + rnorm(nrow(d),sd=.15)
+d$quality <- 12+.03*d$K-.00015*d$K^2+rnorm(nrow(d),sd=.2)
+coded <- rsm_code(d,c("N","K"))
+fits <- rsm_fit_many(coded,c("yield","quality"),c("N","K"),select=TRUE)
+fits$summary
+```
+
+Use the fixed full model for inference, compare residual diagnostics and lack of fit,
+and decode coded coordinates before applying economic prices in natural units.
+
+```{r}
+f <- rsm_fit_polynomial(coded,"yield",c("N","K"))
+rsm_fit_statistics(f)$statistics
+rsm_fit_statistics(f)$lack_of_fit
+rsm_canonical(f)
+opt <- rsm_box_extrema(f)
+rsm_decode(as.data.frame(as.list(opt$maximum$solution)),f$coding)
+```
+
+For this legacy extrema helper, fit directly on natural units so costs match the factor units. The newer `rsm_efficiency_extrema()` takes costs in original units even for a coded fit. Prices below are illustrative only.
+
+```{r}
+natural <- rsm_fit_polynomial(d,"yield",c("N","K"))
+rsm_box_extrema(natural,response_price=1000,factor_cost=c(N=3,K=2))$maximum
+b <- rsm_bootstrap_extrema(natural,B=50,seed=42)
+b$intervals
+b$valid_per_statistic
+```
+
+Residual resampling assumes independent homoscedastic errors and fixed design;
+parametric resampling additionally assumes Gaussian errors. Pairs resampling can
+change estimability and is a sensitivity analysis for fixed designs. Report failed
+replicates and boundary solutions. Percentile intervals are marginal, not joint;
+This legacy bootstrap helper provides percentile intervals. The newer `rsm_bootstrap_polynomial()` and `rsm_bootstrap_intervals()` expose limited BCa support; model-selection-aware inference is not certified.
+
+## Explicit coordinate and ANOVA contracts
+
+```{r}
+f2 <- rsm_fit_polynomial(d,"yield",c("N","K"),coding="auto")
+rsm_predict_original(f2,d[1:3,],interval="confidence")
+rsm_polynomial_coefficients(f2)$coefficients
+rsm_polynomial_anova(f2)$sequential
+rsm_polynomial_anova(f2)$partial
+```
+
+The legacy `predict()` and optimization functions consume **analysis coordinates**.
+For a coded fit, decode optimum coordinates before interpreting doses; for economic
+optimization use costs in analysis units or fit in natural units. Automatic coding
+of several responses uses one common map. Additive fixed blocks are retained; the
+reference residual can include block-by-treatment interaction. Exact numeric factor
+settings define cells, so harmonize nominal levels explicitly before fitting.
+
+## Predictive and influence diagnostics
+
+```{r}
+rsm_collinearity(f2)$term_gvif
+rsm_collinearity(f2)$condition
+rsm_influence(f2)$rows[1:6, ]
+cv <- rsm_cv_polynomial(f2, folds=9, repeats=1)
+cv$metrics
+cv$fold_status
+```
+
+Replicated settings are kept together, including across blocks. Fixed-model PRESS
+and grouped CV answer different questions. If selection was performed on all data,
+use `selection = "reselect"` to assess the selection procedure. Incomplete CV
+has no primary score; report coverage and reasons rather than treating failed
+folds as missing at random. Influence flags require agronomic investigation;
+never remove an observation just because a heuristic threshold is exceeded.
+
+## Multiple responses with explicit compatibility
+
+```{r}
+m <- rsm_fit_many(d,c("yield","quality"),c("N","K"),coding="auto",
+                  select=FALSE,response_options=list(quality=list(type="pure_quadratic")))
+m$status
+rsm_multi_contract(m)$model_common_original
+rsm_multi_contract(m)$row_overlap
+rsm_predict_many(m,data.frame(N=c(60,100),K=c(40,80)),interval="confidence")$predictions
+```
+
+Use common complete cases when matched responses are essential, or retain separate
+samples for each fit and report their overlap. An observed bounding box is not a
+convex hull. Predictions require explicit shared block levels when blocks are fitted.
+Marginal intervals are not simultaneous intervals. For optimization in the legacy API,
+verify the contract first and use analysis coordinates; legacy block handling has not
+been changed by these new prediction helpers.
+
+## Alternative hierarchical selection criteria
+
+For small experiments, the corrected information criterion AICc counts the
+residual variance as an estimated parameter. The search considers all admissible
+hierarchical subsets of the specified starting family on the same rows and
+retains fixed blocks. `PRESS` and `CV_RMSE` measure leave-one-row-out prediction,
+not prediction at new experimental settings. For the latter, use grouped CV
+with `selection = "reselect"`; the selection criterion is repeated in each
+training fold. Neither score differences nor Akaike weights provide valid
+post-selection confidence intervals.
+
+```{r selection-criteria}
+sd03 <- expand.grid(N = -1:1, K = -1:1, replicate = 1:4)
+sd03$yield <- 12 + 2 * sd03$N - sd03$K^2 + sin(seq_len(nrow(sd03))) / 10
+sf03 <- rsm_fit_polynomial(sd03, "yield", c("N", "K"), select = TRUE,
+                           selection_method = "AICc")
+head(sf03$selection_candidates)
+```
+
+## Publication tables
+
+For a data frame returned by the analysis workflow, keep a numeric version and a separate editorial view. The formatted p-values are display strings, not numbers used in subsequent inference. The optional Word and Excel exports are editable; the LaTeX fragment can be included in a manuscript.
+
+```{r scientific-tables}
+report_example <- data.frame(term = c("N", "P"),
+                             estimate = c(1.234567, 0.04567),
+                             p_value = c(0.00001, 0.0712))
+tab <- rsm_scientific_table(report_example, language = "en",
+                           title = "Illustrative coefficients")
+tab$display
+tab$raw
+```
+
+Use `rsm_report_tables(fit, kind = "fit")` with a fitted polynomial to generate the coefficient, ANOVA, lack-of-fit and fit-statistics tables. `rsm_report_tables()` also supports multiresponse, design, bootstrap and sampled multiobjective outputs. Use `rsm_export_table(tab, "table.docx")`, `rsm_export_table(tab, "table.xlsx")` or `rsm_export_table(tab, "table.tex")` to export the selected table. Word requires `officer` and `flextable`; Excel requires `openxlsx`. Wide tables should be split into focused sets of columns. Excel stores the editorial display and raw data in separate worksheets and identifies nonfinite values explicitly. Source diagnostic messages are retained in their original language. These tables do not correct for model selection or generate simultaneous intervals.

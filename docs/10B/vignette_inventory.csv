@@ -1,0 +1,14 @@
+vignette,source_lines,chunks,main_chunks_including_session,supplementary_chunks,runtime,sha256
+v00-foundations-to-advanced.Rmd,1499,84,2,81,NOT RUN,120354376e617bcd76a4b19eff8057812547c79d05ecc029581a4f5b7284da9b
+v01-design-audit-and-augmentation.Rmd,508,30,2,27,NOT RUN,c6a346c1900817668d3b6fee731df0cb87965283a76eede9e6bd399e893d8915
+v02-classical-rsm-geometry-diagnostics.Rmd,491,29,2,26,NOT RUN,7b7b6d5c4bdd4bf26d90fd502003d14e47fd2618cecc70376553bf242ed2841b
+v03-glm-and-nonlinear-surfaces.Rmd,615,36,2,33,NOT RUN,f43e5f5934b9568611e2aab1575544052b2a0916340cebbe590ae1b414dd852f
+v04-optimization-uncertainty-economics.Rmd,533,27,2,24,NOT RUN,25d1bcc94603e9e692ed683b72a3b5afe0a6b5640a629ece0e344763a9e99daa
+v05-multiresponse-and-tier3.Rmd,593,33,2,30,NOT RUN,cb2ef12bca6b473c4204c48d0d8c3c414a0c5eb5d5b20b825bb458ced82b6898
+v06-visualization-shiny-and-teaching.Rmd,507,30,2,27,NOT RUN,88e551b291417986289ff9f6c2df68d35be62aa54b926570322cd20b36d4ec78
+v07-validation-reproducibility-and-method-selection.Rmd,560,15,2,12,NOT RUN,d01d2a60a7d42229d547df16fde19dd6ae8c3573bf29f4064c962220ea712231
+v08-agronomic-polynomial-workflow.Rmd,178,11,2,8,NOT RUN,9ed89cb2c4cbc7d397d44a8e73e8dd5fcb35c363b4890a14ad1e33778822e7ab
+v09-joint-response-decisions.Rmd,57,3,2,0,NOT RUN,32c06225d709c2fc3970a07c613c2a1ef9c9d4f85fb2fa6004af509ac778ceef
+v10-publication-outputs.Rmd,73,4,2,1,NOT RUN,0b8c948d144c466a7c4a20fe1de930e190514792c29072863472d4a52373bb36
+v11-regularized-benchmarks.Rmd,59,4,3,0,NOT RUN,290ce33a85a70647ee8c788eb76d4774d836166a4af0a01336dc829da11f5e04
+v12-hierarchical-anova-and-factor-regressions.Rmd,348,15,14,0,PASS (local 0.99.1.9002),ab9f94dae877448ee820e626f188f023965d80d4a27fdbba9076f85448cd7c5c

@@ -1,0 +1,11 @@
+body {background:#f5f7fa;color:#173247;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+.rf-hero {background:#143c4d;color:#fff;padding:22px 26px;border-radius:12px;margin:16px 0 12px;position:relative;}
+.rf-hero h1 {margin:0 0 6px;font-size:32px;font-weight:700;letter-spacing:.3px;}
+.rf-hero p {margin:0;font-size:15px;}.rf-version{display:inline-block;margin-top:8px;font-size:12px;color:#e0f0ef;}
+.rf-notice {border-left:4px solid #b57919;background:#fff5df;padding:10px 16px;margin-bottom:18px;}
+.well {background:#fff;border:1px solid #d9e3e9;border-radius:9px;box-shadow:none;}
+.tab-content {background:white;border:1px solid #d9e3e9;border-top:0;padding:20px;border-radius:0 0 9px 9px;min-height:350px;}
+.btn-primary {background:#126b6b;border-color:#126b6b;}.btn-primary:hover,.btn-primary:focus {background:#0b5050;}
+pre {background:#f4f7f9;border-color:#d9e3e9;max-height:440px;overflow:auto;white-space:pre-wrap;word-break:normal;}
+.nav-tabs>li>a {color:#174b5c;font-weight:600;}.form-control:focus,.btn:focus {outline:2px solid #1b8080;outline-offset:2px;}
+@media(max-width:767px){.rf-hero h1{font-size:26px}.tab-content{padding:12px}.nav-tabs>li>a{padding:8px 10px;}}

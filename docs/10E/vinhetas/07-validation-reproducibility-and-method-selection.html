@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>rsmFlow: Validation, Reproducibility, and Method Selection</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body><p class="notice"><strong>10E · Edição de leitura estática / Static reading edition.</strong> Nenhum bloco R foi executado nesta conversão. Não é uma vinheta renderizada pelo knitr. / No R chunk was executed; this is not a knitr-rendered vignette.</p>
+<header id="title-block-header">
+<h1 class="title">rsmFlow: Validation, Reproducibility, and Method
+Selection</h1>
+</header>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: setup, include=FALSE, eval=TRUE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">dpi=</span><span class="dv">120</span>, <span class="at">eval=</span><span class="cn">FALSE</span>, <span class="at">error=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>Development version 0.99.0.9004.</strong> The main example is
+configured for R execution on build; its output has not been executed or
+verified in the development environment. The supplementary recipes are
+preserved for local, individual validation (not automatic
+execution).</p>
+<h2 id="evidence-and-reproducibility-gates">Evidence and reproducibility
+gates</h2>
+<p><strong>Learning objective.</strong> Separate source inspection,
+execution, numerical agreement, statistical operating characteristics
+and scientific interpretation. A controlled simulation has a known
+data-generating process; ADEMP specifies aims, data-generating
+mechanisms, estimands, methods and performance measures <span
+class="citation" data-cites="Morris2019">(Morris, White, and Crowther
+2019)</span>. Here use a simulated fixed quadratic model and independent
+units; replicate factor settings are grouped by the current CV API.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-07, eval=TRUE</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsmFlow)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">N=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>,<span class="dv">100</span>), <span class="at">P=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">12.5</span>,<span class="dv">25</span>,<span class="fl">37.5</span>,<span class="dv">50</span>), <span class="at">rep=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>a <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">10</span><span class="sc">-</span>((N<span class="dv">-60</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-20</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>b <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">8</span><span class="sc">-</span>((N<span class="dv">-30</span>)<span class="sc">/</span><span class="dv">50</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>((P<span class="dv">-40</span>)<span class="sc">/</span><span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d),<span class="dv">0</span>,.<span class="dv">08</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rsm_fit_polynomial</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">coding=</span><span class="st">&#39;auto&#39;</span>,<span class="at">select=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_cv_polynomial</span>(f,<span class="at">folds=</span><span class="dv">5</span>,<span class="at">selection=</span><span class="st">&#39;fixed&#39;</span>,<span class="at">seed=</span><span class="dv">107</span>)<span class="sc">$</span>metrics</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_geometry_audit</span>(f)<span class="sc">$</span>checks</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: legacy-stability-optional, eval=FALSE</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fit_legacy <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(d,<span class="st">&#39;a&#39;</span>,<span class="fu">c</span>(<span class="st">&#39;N&#39;</span>,<span class="st">&#39;P&#39;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>opt <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(fit_legacy,<span class="at">goal=</span><span class="st">&#39;max&#39;</span>,<span class="at">method=</span><span class="st">&#39;L-BFGS-B&#39;</span>,<span class="at">seed=</span><span class="dv">107</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>unc <span class="ot">&lt;-</span> <span class="fu">rsm_optimum_ci</span>(fit_legacy,<span class="at">optimum=</span>opt,<span class="at">B=</span><span class="dv">39</span>,<span class="at">seed=</span><span class="dv">107</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_optimum_stability</span>(unc,fit_legacy)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_cv</span>(fit_legacy,<span class="at">folds=</span><span class="dv">5</span>,<span class="at">seed=</span><span class="dv">107</span>)</span></code></pre></div>
+<p>The last recipe uses legacy stability and CV; inspect its assumptions
+before comparison with grouped CV. Record package version, seeds, all
+fit failures, warnings and the evaluation region. Use
+<code>scripts/AUDIT_PHASE09.R</code> and
+<code>scripts/VALIDATE_DOCS_10B.R</code> from the source root.
+Independent Python simulations cannot certify R execution. The final
+package build/check and PDF/HTML visual inspection remain separate
+gates.</p>
+<p><strong>Síntese em português.</strong> A validação estática não
+comprova a execução; a simulação não comprova validade para todo
+experimento. Registrar sessões, falhas, sementes, pressupostos e erro
+Monte Carlo.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: current-session, eval=TRUE</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<h1
+id="supplementary-recipes-and-methodological-background">Supplementary
+recipes and methodological background</h1>
+<p>The following earlier examples are retained for reference. Check
+their arguments against installed help, run in order in a separate
+session, and install optional engines as needed. These are not a second
+executed workflow.</p>
+<h1 id="validation-reproducibility-and-method-selection">Validation,
+reproducibility, and method selection</h1>
+<p><strong>Role in the vignette curriculum.</strong> This final deep
+dive owns validation logic, model comparison, simulation design, frozen
+seeds, backend checks, reproducibility, state-of-the-art positioning,
+and release-quality evidence. It does not repeat detailed tutorials for
+individual models.</p>
+<h2 id="validation-has-several-meanings">1. Validation has several
+meanings</h2>
+<p>A package can parse successfully and still be scientifically wrong. A
+model can fit successfully and still be inappropriate. A numerical
+method can return a solution and still be unstable.</p>
+<p>Separate at least five validation layers:</p>
+<ol type="1">
+<li><strong>Software validity:</strong> functions run and return
+correctly structured objects.</li>
+<li><strong>Numerical validity:</strong> results agree with trusted
+calculations or known truths.</li>
+<li><strong>Statistical validity:</strong> estimators/inference behave
+as intended under controlled scenarios.</li>
+<li><strong>Scientific validity:</strong> model assumptions and
+decisions make sense for the experimental problem.</li>
+<li><strong>Documentation validity:</strong> examples describe the
+actual implemented API and behavior.</li>
+</ol>
+<h2 id="current-development-snapshot-policy">2. Current
+development-snapshot policy</h2>
+<p>The current main examples are configured to execute; supplementary
+recipes are not executed automatically. Neither has been certified in
+this development environment.</p>
+<p>Therefore:</p>
+<ul>
+<li>syntax and API references can be audited statically here;</li>
+<li>runtime execution belongs to the local validation workflow;</li>
+<li>no vignette result should be treated as runtime-certified merely
+because the Rmd file exists.</li>
+</ul>
+<p>This distinction should remain visible until
+<code>R CMD check --as-cran</code> and the scientific test battery pass
+in a complete environment.</p>
+<h2 id="start-with-the-official-smoke-test">3. Start with the official
+smoke test</h2>
+<p>From the package root:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>smoke_script <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;SMOKE_TEST.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># If installed from source tree, fall back to scripts/</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">nzchar</span>(smoke_script)) {</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  pkg_root <span class="ot">&lt;-</span> <span class="fu">find.package</span>(<span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  smoke_script <span class="ot">&lt;-</span> <span class="fu">file.path</span>(pkg_root, <span class="st">&quot;scripts&quot;</span>, <span class="st">&quot;SMOKE_TEST.R&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">file.exists</span>(smoke_script)) <span class="fu">source</span>(smoke_script) <span class="cf">else</span> <span class="fu">cat</span>(<span class="st">&quot;SMOKE_TEST.R not found — skip</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>The smoke test covers representative classical, design-audit,
+canonical, optimization, economic, GLM, nonlinear, and Tier-3 paths when
+optional dependencies are available.</p>
+<p>A smoke test is a breadth gate, not proof of numerical
+correctness.</p>
+<h2 id="run-automated-tests">4. Run automated tests</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;testthat&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  test_dir <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;tests&quot;</span>, <span class="st">&quot;testthat&quot;</span>, <span class="at">package =</span> <span class="st">&quot;rsmFlow&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(test_dir)) testthat<span class="sc">::</span><span class="fu">test_dir</span>(test_dir) <span class="cf">else</span> <span class="fu">cat</span>(<span class="st">&quot;tests not found — skip</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The test suite should include both success paths and
+failure/guardrail paths.</p>
+<p>Examples of scientifically consequential guardrails:</p>
+<ul>
+<li>mixture designs rejected because they are outside scope;</li>
+<li>target optimization requires a target;</li>
+<li>insufficient rank reported;</li>
+<li>GLM family/scale rules enforced;</li>
+<li>invalid nonlinear starts rejected;</li>
+<li>failed bootstrap refits reported;</li>
+<li>epsilon constraints checked;</li>
+<li>optional backends fail informatively when absent.</li>
+</ul>
+<h2 id="r-cmd-build-and-check">5. R CMD build and check</h2>
+<p>Canonical release gates:</p>
+<pre class="text"><code>R CMD build rsmFlow
+R CMD check --as-cran rsmFlow_&lt;version&gt;.tar.gz</code></pre>
+<p>A static source ZIP is not a substitute for the tarball produced by
+<code>R CMD build</code>.</p>
+<h2 id="freeze-stochastic-experiments">6. Freeze stochastic
+experiments</h2>
+<p>Every simulation scenario should have:</p>
+<ul>
+<li>a scenario identifier;</li>
+<li>a fixed data-generating mechanism;</li>
+<li>fixed factor region;</li>
+<li>fixed model specification;</li>
+<li>fixed seed sequence;</li>
+<li>fixed number of replicates;</li>
+<li>predefined metrics;</li>
+<li>predefined failure rules.</li>
+</ul>
+<p>Do not change seeds or tolerances after observing inconvenient
+results without versioning the simulation protocol.</p>
+<h2 id="simulation-battery-structure">7. Simulation battery
+structure</h2>
+<p>The package includes <code>scripts/SIMULATION_BATTERY.R</code>. The
+current intended battery covers:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>design geometry × non-orthogonality × noise</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>interior, boundary, and external stationary points</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>optimum interval coverage</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>heteroscedasticity: OLS vs power-WLS</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>block and lack-of-fit behavior</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>scaling from 2 to multiple factors</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>design augmentation under correlation</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>conflicting multiresponse decisions</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td>biological vs economic optimum</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td>GLM Poisson/binomial/Gamma behavior</td>
+</tr>
+<tr class="odd">
+<td>K</td>
+<td>nonlinear parameter recovery</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td>GA vs multistart initialization</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>Tier-3 surrogate comparison</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>generalized nonlinear heteroscedasticity</td>
+</tr>
+</tbody>
+</table>
+<p>The scenario list should remain frozen for comparative reruns within
+a release cycle.</p>
+<h2 id="validate-design-audit-numerically">8. Validate design audit
+numerically</h2>
+<p>Use known model matrices where rank and condition are analytically or
+independently computable.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1001</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x1=</span><span class="fu">runif</span>(<span class="dv">60</span>,<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x2=</span><span class="fu">runif</span>(<span class="dv">60</span>,<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">+</span> d<span class="sc">$</span>x1 <span class="sc">-</span> .<span class="dv">5</span><span class="sc">*</span>d<span class="sc">$</span>x2 <span class="sc">+</span> .<span class="dv">8</span><span class="sc">*</span>d<span class="sc">$</span>x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>,<span class="dv">0</span>,.<span class="dv">05</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(d,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">rsm_design_audit</span>(fit)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>a</span></code></pre></div>
+<p>Compare rank and condition diagnostics with independent
+linear-algebra calculations where appropriate.</p>
+<h2 id="validate-canonical-analysis-with-known-surfaces">9. Validate
+canonical analysis with known surfaces</h2>
+<h3 id="known-maximum">Known maximum</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1002</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>dmax <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x1=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>),<span class="at">x2=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>dmax<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="sc">-</span> <span class="dv">2</span><span class="sc">*</span>(dmax<span class="sc">$</span>x1<span class="fl">-.2</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">1.5</span><span class="sc">*</span>(dmax<span class="sc">$</span>x2<span class="fl">+.1</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(dmax),<span class="dv">0</span>,.<span class="dv">02</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>fmax <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(dmax,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(fmax)</span></code></pre></div>
+<p>Expected: maximum near <code>(0.2, -0.1)</code> with negative
+eigenvalues.</p>
+<h3 id="known-saddle">Known saddle</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1003</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x1=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>),<span class="at">x2=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ds<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span><span class="sc">*</span>ds<span class="sc">$</span>x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fl">1.5</span><span class="sc">*</span>ds<span class="sc">$</span>x2<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(ds),<span class="dv">0</span>,.<span class="dv">02</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(ds,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(fs)</span></code></pre></div>
+<p>Expected: mixed eigenvalue signs.</p>
+<h2 id="validate-bounded-optimization-against-known-truth">10. Validate
+bounded optimization against known truth</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">x1=</span>.<span class="dv">2</span>,<span class="at">x2=</span><span class="sc">-</span>.<span class="dv">1</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ans <span class="ot">&lt;-</span> <span class="fu">rsm_optimize</span>(fmax,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;all&quot;</span>,<span class="at">seed=</span><span class="dv">1004</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>ans</span></code></pre></div>
+<p>Compare analytic/grid/local/global/hybrid solutions within a
+predefined tolerance.</p>
+<h2 id="validate-boundary-behavior">11. Validate boundary behavior</h2>
+<p>Construct a surface whose unconstrained maximum is outside
+<code>[-1,1]^2</code>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1005</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>db <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x1=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>),<span class="at">x2=</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">9</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>db<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="sc">-</span> (db<span class="sc">$</span>x1<span class="fl">-1.5</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> (db<span class="sc">$</span>x2<span class="fl">-.2</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(db),<span class="dv">0</span>,.<span class="dv">02</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>fb <span class="ot">&lt;-</span> <span class="fu">rsm_fit</span>(db,<span class="st">&quot;y&quot;</span>,<span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>,<span class="st">&quot;x2&quot;</span>),<span class="at">order=</span><span class="dv">2</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_canonical</span>(fb)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_optimize</span>(fb,<span class="at">goal=</span><span class="st">&quot;max&quot;</span>,<span class="at">method=</span><span class="st">&quot;hybrid&quot;</span>,<span class="at">seed=</span><span class="dv">1005</span>)</span></code></pre></div>
+<p>Expected: stationary point outside the region and bounded optimum on
+the <code>x1=1</code> edge.</p>
+<h2 id="optimum-uncertainty-coverage">12. Optimum uncertainty
+coverage</h2>
+<p>For repeated simulated datasets with known interior optimum:</p>
+<ol type="1">
+<li>generate data;</li>
+<li>fit model;</li>
+<li>obtain optimum interval/region;</li>
+<li>record whether the true optimum is covered;</li>
+<li>summarize coverage across replicates.</li>
+</ol>
+<p>A nominal 95% procedure should be evaluated by empirical coverage,
+not one attractive interval.</p>
+<h2 id="heteroscedasticity">13. Heteroscedasticity</h2>
+<p>Generate variance increasing with fitted mean and compare:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_ols &lt;- rsm_fit(dat,&quot;y&quot;,c(&quot;x1&quot;,&quot;x2&quot;),estimator=&quot;ols&quot;)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_wls &lt;- rsm_fit(dat,&quot;y&quot;,c(&quot;x1&quot;,&quot;x2&quot;),estimator=&quot;wls_power&quot;)</span></span></code></pre></div>
+<p>Compare coefficient bias, prediction error, interval behavior, and
+optimum stability.</p>
+<p>Do not evaluate WLS only by lower residual SSE.</p>
+<h2 id="glm-simulation-validation">14. GLM simulation validation</h2>
+<p>For Poisson, binomial, and Gamma scenarios, freeze true parameters
+and assess:</p>
+<ul>
+<li>coefficient recovery;</li>
+<li>response-scale prediction error;</li>
+<li>dispersion behavior;</li>
+<li>bounded optimum recovery;</li>
+<li>uncertainty coverage;</li>
+<li>failure rate.</li>
+</ul>
+<p>For quasi families, exclude likelihood AIC from methods that require
+a full likelihood.</p>
+<h2 id="nonlinear-parameter-recovery">15. Nonlinear parameter
+recovery</h2>
+<p>Use known Mitscherlich and Michaelis-Menten surfaces.</p>
+<p>Metrics:</p>
+<ul>
+<li>convergence rate;</li>
+<li>parameter bias;</li>
+<li>RMSE;</li>
+<li>Jacobian condition;</li>
+<li>optimum bias;</li>
+<li>failed refit frequency.</li>
+</ul>
+<p>A nonlinear model can predict well but estimate individual parameters
+poorly. Both dimensions matter.</p>
+<h2 id="ga-versus-multistart">16. GA versus multistart</h2>
+<p>Use identical parameter bounds and frozen datasets.</p>
+<p>Compare:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>convergence frequency</td>
+<td>practical reliability</td>
+</tr>
+<tr class="even">
+<td>final objective</td>
+<td>quality of final estimator start</td>
+</tr>
+<tr class="odd">
+<td>parameter recovery</td>
+<td>scientific interpretation</td>
+</tr>
+<tr class="even">
+<td>runtime</td>
+<td>computational cost</td>
+</tr>
+<tr class="odd">
+<td>multiple minima</td>
+<td>identifiability/search complexity</td>
+</tr>
+</tbody>
+</table>
+<p>Do not compare GA to multistart using different allowed parameter
+regions.</p>
+<h2 id="tier-3-validation">17. Tier-3 validation</h2>
+<p>The surrogate benchmark should use held-out or cross-validated
+performance. In-sample RMSE is insufficient for a claim of predictive
+superiority.</p>
+<p>Recommended metrics:</p>
+<ul>
+<li>repeated CV RMSE/MAE;</li>
+<li>calibration of GP uncertainty where relevant;</li>
+<li>optimum bias relative to known truth;</li>
+<li>optimum variability across training samples;</li>
+<li>sensitivity to tuning;</li>
+<li>computational time.</li>
+</ul>
+<h2 id="one-step-bayesian-optimization-validation">18. One-step Bayesian
+optimization validation</h2>
+<p>Use synthetic functions with known global maxima. At each simulated
+iteration:</p>
+<ol type="1">
+<li>fit GP to observed runs;</li>
+<li>propose candidate by Expected Improvement;</li>
+<li>evaluate the <strong>known synthetic truth</strong> at that
+candidate;</li>
+<li>append the true synthetic response;</li>
+<li>repeat.</li>
+</ol>
+<p>This is appropriate in simulation because the data-generating
+function is known. In a real experiment, step 3 must be a real
+measurement.</p>
+<h2 id="model-comparison-is-multi-criterion">19. Model comparison is
+multi-criterion</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_compare_engines</span>(model1,model2,model3)</span></code></pre></div>
+<p>Do not collapse all evidence to one number.</p>
+<p>For example:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th>Classical RSM</th>
+<th>Nonlinear</th>
+<th>GP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>interpretation</td>
+<td>strong</td>
+<td>biological parameters</td>
+<td>weaker/global</td>
+</tr>
+<tr class="even">
+<td>local geometry</td>
+<td>explicit</td>
+<td>model-specific</td>
+<td>numerical</td>
+</tr>
+<tr class="odd">
+<td>uncertainty</td>
+<td>standard/bootstrap</td>
+<td>refit/asymptotic</td>
+<td>predictive GP</td>
+</tr>
+<tr class="even">
+<td>extrapolation</td>
+<td>polynomial risk</td>
+<td>biological form risk</td>
+<td>usually weak</td>
+</tr>
+<tr class="odd">
+<td>optimization</td>
+<td>straightforward</td>
+<td>straightforward</td>
+<td>numerical</td>
+</tr>
+<tr class="even">
+<td>sequential design</td>
+<td>limited</td>
+<td>limited</td>
+<td>strong with acquisition</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compare-decisions-not-only-models">20. Compare decisions, not
+only models</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chunk options: , eval=FALSE</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsm_compare_optima</span>(opt1,opt2,opt3)</span></code></pre></div>
+<p>A model comparison is scientifically incomplete when two plausible
+engines produce materially different recommended settings.</p>
+<h2 id="state-of-the-art-positioning">21. State-of-the-art
+positioning</h2>
+<p><code>rsmFlow</code> is designed to complement rather than replace
+established RSM packages.</p>
+<p>Relevant foundations include:</p>
+<ul>
+<li>classical RSM implementation and teaching in <code>rsm</code> <span
+class="citation" data-cites="Lenth2009">(Lenth 2009)</span>;</li>
+<li>response-surface design principles <span class="citation"
+data-cites="BoxDraper1959">(Box and Draper 1959)</span>;</li>
+<li>design selection under variance inflation considerations <span
+class="citation" data-cites="ODriscoll2015">(O’Driscoll and Ramirez
+2015)</span>;</li>
+<li>confidence sets for optimal factor levels <span class="citation"
+data-cites="Wan2016">(Wan et al. 2016)</span>;</li>
+<li>multiple-response desirability <span class="citation"
+data-cites="DerringerSuich1980">(Derringer and Suich 1980)</span>;</li>
+<li>efficient global optimization and Expected Improvement <span
+class="citation" data-cites="JonesSchonlauWelch1998">(Jones, Schonlau,
+and Welch 1998)</span>.</li>
+</ul>
+<p>The package’s intended contribution is integration: design-aware
+diagnostics, imperfect designs, classical/GLM/nonlinear surfaces,
+optimum uncertainty, economics, multiresponse decisions, Tier-3
+surrogates, visualization, and teaching in one workflow.</p>
+<p>Use bounded language. Do not claim that no other package can perform
+any individual component.</p>
+<h2 id="reproducibility-record">22. Reproducibility record</h2>
+<p>Every stochastic analysis should preserve:</p>
+<pre class="text"><code>package version
+R version
+platform
+optional backend versions
+seed
+factor bounds
+optimizer settings
+bootstrap B
+candidate grids
+model formula/family</code></pre>
+<p>Capture:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>For package development also preserve <code>DESCRIPTION</code>,
+<code>NAMESPACE</code>, test logs, and <code>00check.log</code>.</p>
+<h2 id="dependency-aware-validation">23. Dependency-aware
+validation</h2>
+<p>Optional packages currently used by specialist modules include
+examples such as:</p>
+<pre class="text"><code>rsm
+GA
+MASS
+minpack.lm
+nlme
+mgcv
+DiceKriging
+ranger
+nnet
+mco
+plotly
+ggplot2
+OptimaRegion
+vdg
+AlgDesign</code></pre>
+<p>Not every suggested package is required for the core workflow. Test
+each optional backend explicitly if release documentation claims support
+for it.</p>
+<h2 id="shiny-validation">24. Shiny validation</h2>
+<p>The optional Shiny interface should be tested against the same
+API:</p>
+<ol type="1">
+<li>import data;</li>
+<li>fit classical model;</li>
+<li>compare output with direct <code>rsm_fit()</code>;</li>
+<li>run diagnostics;</li>
+<li>optimize;</li>
+<li>compare coordinates with direct <code>rsm_optimize()</code>;</li>
+<li>export/report if enabled;</li>
+<li>verify informative errors when optional packages are absent.</li>
+</ol>
+<p>The GUI should never silently change the statistical method.</p>
+<h2 id="documentation-validation">25. Documentation validation</h2>
+<p>Every exported function should have:</p>
+<ul>
+<li>an Rd page;</li>
+<li>valid argument documentation;</li>
+<li>realistic examples;</li>
+<li>consistent names across vignettes;</li>
+<li>no stale function calls.</li>
+</ul>
+<p>The long vignettes should be statically audited for exported symbols
+before runtime rendering.</p>
+<h2 id="local-release-sequence">26. Local release sequence</h2>
+<p>Recommended order:</p>
+<pre class="text"><code>parse R files
+→ install dependencies
+→ source smoke test
+→ run testthat
+→ run examples
+→ render vignettes
+→ run simulation battery
+→ inspect numerical results
+→ launch Shiny
+→ R CMD build
+→ R CMD check --as-cran
+→ clean-library install</code></pre>
+<p>Do not report full validation before the relevant gates have actually
+run.</p>
+<h2 id="failure-classification">27. Failure classification</h2>
+<h3 id="infrastructure-failure">Infrastructure failure</h3>
+<p>Examples: R not found, compiler unavailable, system library
+missing.</p>
+<h3 id="packaging-failure">Packaging failure</h3>
+<p>Examples: malformed DESCRIPTION, missing export, broken Rd, missing
+file.</p>
+<h3 id="runtime-failure">Runtime failure</h3>
+<p>Examples: function error, wrong class, backend API
+incompatibility.</p>
+<h3 id="numerical-failure">Numerical failure</h3>
+<p>Examples: optimizer converges to wrong known solution, unstable
+predictions, wrong Hessian sign.</p>
+<h3 id="methodological-failure">Methodological failure</h3>
+<p>Examples: interval undercoverage, design criterion not matching its
+documented definition, biased nonlinear parameter recovery.</p>
+<p>The remedy depends on the class of failure.</p>
+<h2 id="three-model-selection-case-studies">28. Three model-selection
+case studies</h2>
+<h3 id="case-a-gaussian-yield-data-adequate-so-model">Case A: Gaussian
+yield data, adequate SO model</h3>
+<p>Prefer classical RSM unless an alternative meaningfully improves
+prediction or decision stability.</p>
+<h3 id="case-b-overdispersed-pest-counts">Case B: overdispersed pest
+counts</h3>
+<p>Compare Poisson and Negative Binomial using dispersion, diagnostics,
+prediction, and response-scale optimum.</p>
+<h3 id="case-c-saturating-nutrient-response">Case C: saturating nutrient
+response</h3>
+<p>Compare quadratic and Mitscherlich models using diagnostics,
+biological parameter plausibility, cross-validation, and optimum
+location.</p>
+<h2 id="a-minimum-evidence-table-for-a-manuscript">29. A minimum
+evidence table for a manuscript</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Evidence to report</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Design</td>
+<td>region, replication, audit/precision</td>
+</tr>
+<tr class="even">
+<td>Model</td>
+<td>family/equation/order and hierarchy</td>
+</tr>
+<tr class="odd">
+<td>Diagnostics</td>
+<td>residual/dispersion/identifiability</td>
+</tr>
+<tr class="even">
+<td>Geometry</td>
+<td>canonical class where relevant</td>
+</tr>
+<tr class="odd">
+<td>Decision</td>
+<td>bounded optimum and boundary status</td>
+</tr>
+<tr class="even">
+<td>Uncertainty</td>
+<td>method, B, intervals/region</td>
+</tr>
+<tr class="odd">
+<td>Alternatives</td>
+<td>sensitivity/model comparison</td>
+</tr>
+<tr class="even">
+<td>Economics/multiresponse</td>
+<td>assumptions/preferences</td>
+</tr>
+<tr class="odd">
+<td>Reproducibility</td>
+<td>version, seed, backend</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-validation-mistakes">30. Common validation mistakes</h2>
+<ol type="1">
+<li>Treating package installation as scientific validation.</li>
+<li>Changing simulation seeds after seeing poor performance.</li>
+<li>Reporting only successful bootstrap replicates without
+failures.</li>
+<li>Ranking models by one information criterion.</li>
+<li>Using in-sample Tier-3 error as predictive evidence.</li>
+<li>Claiming exact I-optimal or confidence-region behavior without
+backend/numerical verification.</li>
+<li>Ignoring version-specific optional backend APIs.</li>
+<li>Calling static documentation checks runtime validation.</li>
+<li>Assuming Shiny output is correct because the interface opens.</li>
+</ol>
+<h2 id="final-release-checklist-for-the-vignette-ecosystem">31. Final
+release checklist for the vignette ecosystem</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Eight final Rmd vignettes
+present.</label></li>
+<li><label><input type="checkbox" />Old redundant short Rmd files
+removed from <code>vignettes/</code>.</label></li>
+<li><label><input type="checkbox" />Shared <code>references.bib</code>
+retained.</label></li>
+<li><label><input
+type="checkbox" /><code>VIGNETTE_ORGANIZATION.md</code>
+present.</label></li>
+<li><label><input type="checkbox" />Every public function assigned to a
+primary vignette owner.</label></li>
+<li><label><input type="checkbox" />No unresolved exported-symbol
+references.</label></li>
+<li><label><input type="checkbox" />No missing citation
+keys.</label></li>
+<li><label><input type="checkbox" />Code fences balanced.</label></li>
+<li><label><input type="checkbox" />Runtime examples executed locally
+before release.</label></li>
+<li><label><input type="checkbox" /><code>R CMD check --as-cran</code>
+passed before distribution claims.</label></li>
+</ul>
+<h2 id="closing-perspective">32. Closing perspective</h2>
+<p>The purpose of validation is not to accumulate check marks. It is to
+establish that the sequence</p>
+<p><strong>design -&gt; model -&gt; diagnosis -&gt; optimization -&gt;
+uncertainty -&gt; decision</strong></p>
+<p>behaves correctly under conditions where the truth or expected
+behavior is known, and remains transparent when the data are
+imperfect.</p>
+<p>That evidence is what allows <code>rsmFlow</code> to function
+simultaneously as a teaching package and an advanced scientific
+workflow.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-BoxDraper1959" class="csl-entry" role="listitem">
+Box, G. E. P., and Norman R. Draper. 1959. <span>“A Basis for the
+Selection of a Response Surface Design.”</span> <em>Journal of the
+American Statistical Association</em> 54 (287): 622–54. <a
+href="https://doi.org/10.1080/01621459.1959.10501525">https://doi.org/10.1080/01621459.1959.10501525</a>.
+</div>
+<div id="ref-DerringerSuich1980" class="csl-entry" role="listitem">
+Derringer, George, and Ronald Suich. 1980. <span>“Simultaneous
+Optimization of Several Response Variables.”</span> <em>Journal of
+Quality Technology</em> 12 (4): 214–19. <a
+href="https://doi.org/10.1080/00224065.1980.11980968">https://doi.org/10.1080/00224065.1980.11980968</a>.
+</div>
+<div id="ref-JonesSchonlauWelch1998" class="csl-entry" role="listitem">
+Jones, Donald R., Matthias Schonlau, and William J. Welch. 1998.
+<span>“Efficient Global Optimization of Expensive Black-Box
+Functions.”</span> <em>Journal of Global Optimization</em> 13 (4):
+455–92. <a
+href="https://doi.org/10.1023/A:1008306431147">https://doi.org/10.1023/A:1008306431147</a>.
+</div>
+<div id="ref-Lenth2009" class="csl-entry" role="listitem">
+Lenth, Russell V. 2009. <span>“Response-Surface Methods in r, Using
+Rsm.”</span> <em>Journal of Statistical Software</em> 32 (7): 1–17. <a
+href="https://doi.org/10.18637/jss.v032.i07">https://doi.org/10.18637/jss.v032.i07</a>.
+</div>
+<div id="ref-Morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
+<span>“Using Simulation Studies to Evaluate Statistical Methods.”</span>
+<em>Statistics in Medicine</em>. <a
+href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-ODriscoll2015" class="csl-entry" role="listitem">
+O’Driscoll, Diarmuid, and Donald E. Ramirez. 2015. <span>“Response
+Surface Designs Using the Generalized Variance Inflation
+Factors.”</span> <em>Cogent Mathematics</em> 2 (1): 1053728. <a
+href="https://doi.org/10.1080/23311835.2015.1053728">https://doi.org/10.1080/23311835.2015.1053728</a>.
+</div>
+<div id="ref-Wan2016" class="csl-entry" role="listitem">
+Wan, Fang, Wei Liu, Frank Bretz, and Yang Han. 2016. <span>“Confidence
+Sets for Optimal Factor Levels of a Response Surface.”</span>
+<em>Biometrics</em> 72 (4): 1285–93. <a
+href="https://doi.org/10.1111/biom.12500">https://doi.org/10.1111/biom.12500</a>.
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+---
+title: "rsmFlow: Regularized metamodels and scientific benchmarks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rsmFlow: Regularized metamodels and scientific benchmarks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE, eval=TRUE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, dpi=120, eval=FALSE, error=FALSE)
+```
+
+**Development version 0.99.1.9000.** Main examples are configured to execute in R; results are not yet runtime-certified. Optional extended recipes are explicitly disabled by default.
+
+## Predictive regularization and nested validation
+
+**Learning objective.** Evaluate predictive methods at unseen experimental settings and compare them with classical quadratic regression. The example is simulated with three coded factors and independent noise. LASSO penalizes coefficients by their L1 norm [@Tibshirani1996]; the ANN-L1 is a shallow ReLU model with multiple starts and a nonconvex objective. It is an alternative implementation inspired by [@Aftab2026], not an exact reconstruction of their network. Training transformations and hyperparameter tuning belong inside the training folds; repeated factor settings must remain together.
+
+```{r current-11a, eval=TRUE}
+library(rsmFlow)
+set.seed(111)
+d <- expand.grid(x1=-1:1,x2=-1:1,x3=-1:1,rep=1:2)
+d$y <- with(d,10+x1-x2^2+.5*x1*x3)+rnorm(nrow(d),0,.1)
+factors <- c('x1','x2','x3')
+ridge <- rsm_regularized_fit(d,'y',factors,method='ridge',lambda=.01)
+rsm_regularized_predict(ridge,d[1:4,])
+cv <- rsm_regularized_cv(d,'y',factors,methods=c('ols','ridge','lasso','ann_l1'),
+                         lambdas=c(.01,.1),outer=3,inner=2,starts=1,maxit=100,seed=111)
+cv$summary
+cv$fold_status
+```
+
+## ADEMP and operating characteristics
+
+The benchmark separates the RMSE of the mean surface, coordinate error and regret (true response lost at a fitted decision). The baseline plan contains 80 scenarios per repetition; the stress plan adds 80 with alternative truth types. Both compare methods on identical generated data within a task. The following small subset is a smoke example only; one or two repetitions cannot establish performance [@Morris2019].
+
+```{r current-11b, eval=TRUE}
+p <- rsm_benchmark_plan(repetitions=2,seed=112)
+stress <- rsm_benchmark_stress_plan(repetitions=2,seed=113)
+z <- rsm_benchmark_data(p[1,],grid_n=5)
+rsm_benchmark_metrics(z,z$grid_mean,z$true_maximum)
+res <- rsm_benchmark_run(p[1:2,],methods=c('fixed','BIC'),grid_n=5)
+rsm_benchmark_summary(res)
+rsm_benchmark_paired(res)
+cp <- rsm_coverage_plan(repetitions=1,seed=114)
+cr <- rsm_coverage_run(cp[1,],B=20,schemes='fixed',methods='parametric')
+rsm_coverage_summary(cr)
+```
+For confirmation, predefine repetitions based on Monte Carlo standard error, maintain task seeds and paired contrasts, and report failures. Distinguish conditional coverage among available intervals from coverage and availability jointly. Run `scripts/AUDIT_PHASE09.R` for broader tests. The earlier Python pilot suggested reduced error for selected sparse models, but not universal superiority; it also found rank failures and iteration limits in the Aftab reanalysis, and below-nominal bootstrap coverage in many settings. Do not select a model from the outer test performance and report it as an unbiased assessment of that selection. The four-factor support of regularized prediction does not imply that all decision and inference modules support four factors. Optimization and bootstrap inference for the new metamodels are pending.
+
+**Síntese em português.** Usar validação aninhada agrupada, padronização interna e métricas comparáveis. Planejar simulações pelo ADEMP, informar falhas e erro Monte Carlo; não generalizar resultados de pilotos.
+
+```{r session-record, eval=TRUE}
+sessionInfo()
+```
+
+## References

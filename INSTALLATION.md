@@ -1,79 +1,33 @@
-# rsmFlow 0.2.0 development installation and validation
+# Installation and local validation: rsmFlow 1.0.0
 
-## Runtime
+Requires R >= 4.2.0. See DESCRIPTION for Imports and Suggests. Install the optional packages needed for the selected workflow; the strict release gate requires all Suggests.
 
-- R >= 4.2.0.
-- Core imports: `stats`, `graphics`, `grDevices`, `utils`.
-- GLM families in base R require no extra package; negative-binomial GLM requires `MASS`.
-- GA starting-value search and global optimization require `GA`.
-- `nlsLM` requires `minpack.lm`; if absent, the nonlinear helper can fall back to base `nls` where documented.
-- `gnls` requires `nlme`.
-- Tier-3 surrogates use `DiceKriging`, `mgcv`, `ranger`, and `nnet` as selected.
-
-## Install the development source snapshot
-
-From R:
-
-```r
-install.packages("rsmFlow_0.2.0-development.tar.gz", repos = NULL, type = "source")
-library(rsmFlow)
-```
-
-The supplied tar.gz is a development source snapshot assembled outside R because R/Rscript is unavailable in the build environment. It is not the canonical `R CMD build` tarball.
-
-## Minimum examples after installation
-
-```r
-# Classical
-fit <- rsm_fit(dat,"Yield",c("N","K"),order=2)
-
-# GLM-RSM
-fit_g <- rsm_glm_fit(dat_count,"Insects",c("Dose","Days"),family=poisson())
-
-# Nonlinear with GA starting values
-fit_n <- rsm_nonlinear_fit(dat_nutrient,"Yield",c("N","P"),
-                           model="mitscherlich2_product",start="ga",engine="nlsLM")
-```
-
-## Full Windows release gate
-
-1. Install R and make `Rscript.exe` visible on `PATH`.
-2. Install the packages listed in `Suggests` in `DESCRIPTION` for the strict full-backend check.
-3. Extract the source ZIP.
-4. Open PowerShell in the package root and run:
+This archive is a source snapshot, not an R CMD build artifact. Extract it and open a terminal in the `rsmFlow` directory. On Windows 11 ensure Rscript and R are on PATH and install a compatible Rtools if dependencies require compilation.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\VALIDATE_AND_BUILD_WINDOWS.ps1
+Rscript --vanilla scripts/VALIDATE_MODERNIZATION.R
 ```
 
-The wrapper invokes `scripts/VALIDATE_AND_BUILD.R`, which:
+After a successful build/check, install the versioned tarball created in `validation/modernization-*` in a clean library. Do not install from an unrelated GitHub branch when validating this snapshot. In R use `library(rsmFlow)` and `packageVersion("rsmFlow")` to confirm the version. Then run, from the source root:
 
-- verifies that the declared Suggested packages needed by the strict gate are installed;
-- runs `R CMD build`;
-- runs `R CMD check --as-cran`;
-- installs the resulting package into a clean temporary library;
-- runs the extended smoke test covering classical RSM, GLM-RSM, nonlinear fitting and conditional GA/Tier-3 paths.
-
-Review `validation/00check.log` and the console logs before release.
-
-## Direct R validation
-
-```r
-source("scripts/VALIDATE_AND_BUILD.R")
+```powershell
+Rscript --vanilla scripts/VALIDATE_DOCS_10B.R
 ```
 
-## Frozen scientific simulation battery
+This parses extracted R chunks and renders all current source vignettes (thirteen in this snapshot, including the hierarchical ANOVA chapter) with main examples enabled, records warnings/errors and checks installed public help. Supplementary recipes are not executed by default; graphics and exporters have dedicated gates. Requires knitr, rmarkdown and Pandoc. The other validators in scripts/ (including AUDIT_PHASE08.R and AUDIT_PHASE09.R) test scientific and graphical workflows after installation. Review every warning, NOTE and numerical result. No validation success is asserted until actual execution. Preserve session information and logs.
 
-Only after the runtime package gate passes:
+Do not regenerate grouped Rd files and NAMESPACE in the original tree; use a copy and compare generated changes before acceptance.
 
-```r
-source("scripts/SIMULATION_BATTERY.R")
-```
+## Teaching-material example (10C)
 
-The extended battery includes GLM family behavior, nonlinear parameter recovery, GA-versus-multistart starting-value searches, GAM/TPS/GP/random-forest/neural-network surrogate scenarios, and a conditional `gnls` heteroscedasticity scenario in addition to the original design/optimization/economic simulations.
+From the extracted source root, install the exact snapshot and run `Rscript --vanilla scripts/VALIDATE_MATERIALS_10C.R`. The example requires ggplot2 >= 3.4.0 and openxlsx for the graphical/table gate. Inspect the generated artifacts and logs separately.
 
-Do not alter frozen seeds or scenarios for publication use without documenting the change.
+## Shiny and final gates
 
-## CRAN metadata still requiring human input
+From the source root after installation, run `Rscript --vanilla scripts/VALIDATE_SHINY_10D.R validation/shiny10d` with a fresh output path. See `docs/10E/RELEASE_GATES.md` for outstanding gates. The 10E HTML reading editions are not substitutes for R vignette renders.
 
-Replace `REPLACE-BEFORE-CRAN@example.org` in `DESCRIPTION` with the real maintainer email before CRAN submission.
+## Windows 11 diagnostic kit (11A)
+
+Use the external Windows kit and follow `docs/11A/VALIDACAO_WINDOWS11.md`. It checks the snapshot hash, creates a fresh source copy and library, and collects diagnostic evidence without approving a release.
+
+Use the 11C local kit for the mandatory two-stage release checks.

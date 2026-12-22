@@ -1,0 +1,348 @@
+---
+title: "Hierarchical ANOVA, reduced RSM and single-factor regressions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hierarchical ANOVA, reduced RSM and single-factor regressions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 5, dpi = 120, eval = FALSE, error = FALSE)
+```
+
+**Development version 0.99.1.9002.** This tutorial adds the blocked two-factor
+layer `rsm_anova_hierarchical()` to `rsmFlow`. The function decomposes the
+treatment degrees of freedom of a complete quadratic model, tests every term
+against the pure-error mean square and selects terms by backward hierarchical
+elimination at a user-supplied `alpha` (default 0.10, no multiple-testing
+correction). When only one factor survives, it fits a separate one-factor
+regression. It reports R-squared on treatment means (RSM) or marginal means
+(one factor), the equation in original factor units, lack of fit and
+constrained optima. It does not replace `rsm_fit()`, `rsm_canonical()` or
+`rsm_optimize()` for a complete-model analysis.
+
+The worked example uses a randomized complete block design with two
+quantitative factors, `GB` (mL/L) and `CE` (dS/m), ten treatments (T1-T10) and
+four blocks (B1-B4) for growth and biomass responses. The nutrient response
+`Mn_mg_kg` has only three blocks (B1-B3) and ten missing values in B4. This is
+an unbalanced block structure, so each response must be analysed with its
+actual blocks. The design includes T10 at the low-low combination
+(GB = 0, CE = 0.40), which is also the reference level for the natural-unit
+equation.
+
+## Data contract
+
+```{r data, eval = TRUE}
+library(rsmFlow)
+
+dat <- read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv",
+                            package = "rsmFlow"),
+                stringsAsFactors = FALSE)
+str(dat)
+colSums(is.na(dat))
+table(dat$Bloco)
+```
+
+Rows are plots (experimental units), one row per plot. The two factors are
+numeric in natural units, the block is a factor or character column, and the
+response is numeric. Missing values are removed only for the columns used by
+the model; therefore `Mn_mg_kg` has `n = 30` observations and three blocks,
+whereas `MS_Total_g` and `Altura_m` have `n = 40` and four blocks.
+
+## Partial ANOVA and pure error
+
+```{r anova, eval = TRUE}
+fit_total <- rsm_anova_hierarchical(
+  data = dat, response = "MS_Total_g", factors = c("GB", "CE"),
+  block = "Bloco", alpha = 0.10, goal = "max",
+  reference = c(GB = 0, CE = 0.40)
+)
+fit_total
+
+knitr::kable(fit_total$anova[, c("fonte", "gl", "sq", "F", "p", "sigla")],
+             digits = 4, row.names = FALSE)
+```
+
+The complete quadratic model is
+`y ~ Bloco + u + v + u^2 + v^2 + u:v`, where `u` and `v` are coded around the
+design center (the midpoint of the observed range by default). Each term test
+is a partial (type III) F test with `MSE` of the cell-means model
+(`y ~ Bloco + Tratamento`) as denominator: this is the pure-error mean square.
+The row `Tratamento (9 GL)` is the global blocked treatment test. Lack of fit
+is the difference between the complete quadratic residual sum of squares and
+the pure-error sum of squares. Both tables also carry `cv_pct`, the
+experimental coefficient of variation.
+
+The sequential partition is returned separately in `anova_sequential` and is
+descriptive only: its term sums add up to the treatment sum of squares, while
+partial sums do not. Because T10 is an extra low-low point, the design is not
+orthogonal and the two partitions answer different questions.
+
+```{r sequential, eval = TRUE}
+seq_tab <- fit_total$anova_sequential
+sum(seq_tab$sq[3:7])
+fit_total$anova$sq[fit_total$anova$fonte == "Tratamento (9 GL)"]
+```
+
+## Backward hierarchical selection and alpha
+
+At every step the eligible terms are those without a child currently in the
+model. Interaction `u:v` is removed first when `p > alpha`; otherwise the
+quadratic term with the largest `p > alpha`, then the linear term with the
+largest `p > alpha`. A significant child protects its parent: a linear term
+remains even when its own `p > alpha`. The function refits after each deletion,
+so `selection_log` records the `p` values of each current model. In the total
+dry mass example, CE linear stays as the parent of CE quadratic even though it
+is not significant in the final model.
+
+```{r selection, eval = TRUE}
+log_tab <- fit_total$selection_log
+log_tab[, c("passo", "candidato", "p_parcial", "removido")]
+fit_total$coefficients[, c("termo", "estimativa", "ep", "t", "p", "sigla")]
+```
+
+`alpha` is a formal argument and genuinely changes the selected model. Lowering
+it to 0.05 reduces `MS_Total_g` to a CE-only regression; at 0.01 no term is
+retained. The table below reproduces the three-response sensitivity check.
+
+```{r alpha-sensitivity, eval = TRUE}
+alpha_grid <- expand.grid(alpha = c(0.01, 0.05, 0.10),
+                          response = c("MS_Total_g", "Altura_m", "Mn_mg_kg"),
+                          stringsAsFactors = FALSE)
+alpha_tab <- do.call(rbind, lapply(seq_len(nrow(alpha_grid)), function(i) {
+  a <- alpha_grid$alpha[i]
+  y <- alpha_grid$response[i]
+  f <- rsm_anova_hierarchical(dat, y, c("GB", "CE"), "Bloco", alpha = a,
+                              goal = "none", reference = c(GB = 0, CE = 0.40))
+  data.frame(alpha = a, response = y, scope = f$factor_scope,
+             terms = if (length(f$terms)) paste(f$terms, collapse = ", ") else "none",
+             R2_means_pct = if (is.null(f$r2_means)) NA_real_ else 100 * f$r2_means$value,
+             p_model = if (is.null(f$r2_means)) NA_real_ else f$r2_means$p_model,
+             stringsAsFactors = FALSE)
+}))
+knitr::kable(alpha_tab, digits = 4, row.names = FALSE)
+```
+
+The reported p values are raw: there is no FDR, Bonferroni or other
+multiplicity adjustment. A retention decision at `alpha = 0.10` is a screening
+decision, not confirmatory evidence, and multiple responses or multiple tests
+require explicit acknowledgement of that limitation.
+
+## RSM example: total dry mass (`MS_Total_g`)
+
+For the selected RSM the R-squared is computed on the ten treatment means, not
+on the 40 plots. Predictions are averaged over the observed blocks at the mean
+block level.
+
+```{r rsm-summary, eval = TRUE}
+fit_total$r2_means
+fit_total$lof_final
+fit_total$equation
+fit_total$equation_html
+```
+
+The equation is written in the original `GB` and `CE` units. The internal
+partial tests use the centered coding (`CE - 0.40` in the example), because in
+a non-orthogonal design the split between linear and quadratic sums of squares
+depends on the coding center. The equation is a reparameterization of the same
+selected model space; `equation_coefficients` gives its coefficients, standard
+errors, t statistics, p values and significance symbols in original units. The
+significance symbols are `**` for p < 0.01, `*` for p < 0.05, `▲` for
+p <= alpha and `ns` otherwise. A parent kept only by hierarchy may have `ns`
+and must not be interpreted as a demonstrated effect.
+
+```{r rsm-surface-static, eval = requireNamespace("ggplot2", quietly = TRUE), fig.height = 4.8}
+grid <- fit_total$optimum$grid
+obs <- fit_total$means
+max_pt <- as.data.frame(fit_total$optimum$maximum)
+
+ggplot2::ggplot(grid, ggplot2::aes(x = f1, y = f2, fill = pred)) +
+  ggplot2::geom_tile() +
+  ggplot2::geom_point(data = obs,
+                      ggplot2::aes(x = .f1, y = .f2),
+                      inherit.aes = FALSE, colour = "black", size = 2.4) +
+  ggplot2::geom_point(data = max_pt,
+                      ggplot2::aes(x = f1, y = f2),
+                      inherit.aes = FALSE, colour = "#cb181d",
+                      shape = 4, size = 4, stroke = 1.2) +
+  ggplot2::scale_fill_gradient(low = "#deebf7", high = "#08519c") +
+  ggplot2::labs(x = "GB (mL/L)", y = "CE (dS/m)",
+                fill = "Predicted MS (g)",
+                title = "Reduced RSM on the observed convex hull",
+                subtitle = "Black: treatment means; red cross: constrained maximum") +
+  ggplot2::theme_minimal(base_size = 10)
+```
+
+The grid is restricted to the convex hull of the observed factor combinations;
+the prediction surface is never extrapolated beyond the experimental region.
+The marked maximum is obtained by a real-coded genetic algorithm projected onto
+the hull, followed by deterministic refinement on hull vertices and edges (seed
+2026). Because the selected model has a linear GB term and no GB quadratic, the
+maximum is on the GB boundary at GB = 0 and CE around 2.00. The minimum, the
+conditional stationary point in CE, and the adopted optimum are all stored in
+`fit_total$optimum`; `goal = "max"` only chooses which extreme is copied to
+`adopted`. With `goal = "none"` both extremes are still reported.
+
+```{r rsm3d-interactive, eval = knitr::is_html_output() && requireNamespace("plotly", quietly = TRUE), include = knitr::is_html_output(), fig.height = 5.5}
+xv <- sort(unique(grid$f1))
+yv <- sort(unique(grid$f2))
+z <- matrix(NA_real_, nrow = length(yv), ncol = length(xv))
+z[cbind(match(grid$f2, yv), match(grid$f1, xv))] <- grid$pred
+
+plotly::plot_ly(x = xv, y = yv, z = z, type = "surface",
+                colorscale = "Viridis", showscale = FALSE) |>
+  plotly::add_trace(type = "scatter3d", mode = "markers",
+                    x = obs$.f1, y = obs$.f2, z = obs$.y,
+                    marker = list(size = 5, color = "black"), inherit = FALSE) |>
+  plotly::layout(scene = list(xaxis = list(title = "GB (mL/L)"),
+                              yaxis = list(title = "CE (dS/m)"),
+                              zaxis = list(title = "Predicted MS (g)")))
+```
+
+## Single-factor regression: plant height (`Altura_m`, CE only)
+
+When selection retains terms of only one factor, the final model is a separate
+regression on that factor, still adjusting for block. The R-squared is then
+computed on the five marginal means of the retained factor. Here only CE
+linear remains; GB terms are not in the final model.
+
+```{r ce, eval = TRUE}
+fit_alt <- rsm_anova_hierarchical(
+  data = dat, response = "Altura_m", factors = c("GB", "CE"),
+  block = "Bloco", alpha = 0.10, goal = "max",
+  reference = c(GB = 0, CE = 0.40)
+)
+fit_alt
+knitr::kable(fit_alt$coefficients[, c("termo", "estimativa", "ep", "t", "p", "sigla")],
+             digits = 4, row.names = FALSE)
+fit_alt$r2_means
+```
+
+```{r ce-curve, eval = requireNamespace("ggplot2", quietly = TRUE), fig.height = 4.2}
+ce_means <- fit_alt$means
+ce_coef <- fit_alt$equation_coefficients
+ce_line <- data.frame(CE = seq(min(dat$CE), max(dat$CE), length.out = 200))
+ce_line$predicted <- ce_coef$estimativa[ce_coef$termo_interno == "(Intercept)"] +
+  ce_coef$estimativa[ce_coef$termo_interno == ".f2"] * ce_line$CE
+
+ggplot2::ggplot(ce_line, ggplot2::aes(x = CE, y = predicted)) +
+  ggplot2::geom_line(colour = "#08519c", linewidth = 1.1) +
+  ggplot2::geom_point(data = ce_means, ggplot2::aes(x = .f2, y = .y),
+                      inherit.aes = FALSE, size = 2.6) +
+  ggplot2::labs(x = "CE (dS/m)", y = "Plant height (m)",
+                title = "CE-only regression: five marginal means") +
+  ggplot2::theme_minimal(base_size = 10)
+```
+
+`Altura_m` is a first-degree model, so it has no quadratic term, no stationary
+point and `optimum = NULL`. The response decreases over the observed CE range;
+the displayed line is the fitted natural-unit equation and ends at the observed
+range boundary. The high R-squared (97.4% on five means) is descriptive of those
+means and is not a predictive R-squared for individual plots; it does not
+penalize selection uncertainty.
+
+## Single-factor regression: foliar manganese (`Mn_mg_kg`, GB only, 3 blocks)
+
+```{r gb, eval = TRUE}
+fit_mn <- rsm_anova_hierarchical(
+  data = dat, response = "Mn_mg_kg", factors = c("GB", "CE"),
+  block = "Bloco", alpha = 0.10, goal = "none",
+  reference = c(GB = 0, CE = 0.40)
+)
+fit_mn
+fit_mn$r2_means
+fit_mn$anova[fit_mn$anova$fonte %in% c("Bloco", "Residuo", "Total"), ]
+```
+
+```{r gb-curve, eval = requireNamespace("ggplot2", quietly = TRUE), fig.height = 4.2}
+gb_means <- fit_mn$means
+gb_coef <- fit_mn$equation_coefficients
+gb_line <- data.frame(GB = seq(min(dat$GB, na.rm = TRUE), max(dat$GB, na.rm = TRUE),
+                               length.out = 200))
+gb_line$predicted <- gb_coef$estimativa[gb_coef$termo_interno == "(Intercept)"] +
+  gb_coef$estimativa[gb_coef$termo_interno == ".f1"] * gb_line$GB
+
+ggplot2::ggplot(gb_line, ggplot2::aes(x = GB, y = predicted)) +
+  ggplot2::geom_line(colour = "#08519c", linewidth = 1.1) +
+  ggplot2::geom_point(data = gb_means, ggplot2::aes(x = .f1, y = .y),
+                      inherit.aes = FALSE, size = 2.6) +
+  ggplot2::labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)",
+                title = "GB-only regression: five marginal means (n = 30, 3 blocks)") +
+  ggplot2::theme_minimal(base_size = 10)
+```
+
+With three blocks and the ten B4 nutrient values missing, `Mn_mg_kg` has 30
+plots, two block degrees of freedom and 18 pure-error degrees of freedom. Only
+GB linear is retained (`factor_scope = "factor1"`), and the fit is again a
+first-degree model with `optimum = NULL`. With `goal = "none"` no agronomic
+optimum is chosen; the log shows `p_model = 0.0297` and lack-of-fit
+`p = 0.603`.
+
+## Cross-check with the complete-model tools
+
+The partial lack-of-fit test of the complete quadratic model can be reproduced
+with `rsm_fit()` and `rsm_lack_of_fit()`. The optimum of the complete model is
+different from the optimum of the reduced selected model; it is a diagnostic
+for selection sensitivity, not the recommendation of this procedure.
+
+```{r conference, eval = TRUE}
+full_fit <- rsm_fit(dat, "MS_Total_g", c("GB", "CE"), block = "Bloco", order = 2)
+full_lof <- rsm_lack_of_fit(full_fit)$lack_of_fit
+full_opt <- rsm_optimize(full_fit, goal = "max")
+
+c(lof_partial_anova = fit_total$anova$p[fit_total$anova$fonte == "Falta de ajuste"],
+  lof_rsm_fit = unname(full_lof["p.value"]))
+
+comparison <- data.frame(
+  model = c("Complete quadratic (rsm_fit / rsm_optimize)",
+            "Reduced hierarchical (rsm_anova_hierarchical)"),
+  GB = c(unname(full_opt$solution["GB"]), fit_total$optimum$maximum$f1),
+  CE = c(unname(full_opt$solution["CE"]), fit_total$optimum$maximum$f2),
+  predicted = c(unname(full_opt$predicted), fit_total$optimum$maximum$predicted),
+  stringsAsFactors = FALSE
+)
+knitr::kable(comparison, digits = 3, row.names = FALSE)
+```
+
+Both paths give the same complete-model lack of fit (F = 0.362, p = 0.834 in
+the example). The complete model has an interior maximum near GB = 2.61 and
+CE = 2.06, whereas the selected model has its maximum on the GB boundary at
+GB = 0 and CE = 2.00. Report the optimum of the model actually adopted and make
+the selection step explicit.
+
+## Practical checklist and limitations
+
+- Fix the design center, not the sample mean, before interpreting linear and
+  quadratic partial sums of squares in a non-orthogonal design. `center` and
+  `scale` are explicit arguments.
+- Report partial (type III) tests with the pure-error denominator; keep the
+  sequential partition as a descriptive addendum.
+- Treat `alpha` as the screening level for hierarchical retention. There is no
+  FDR; raw p values from many responses are exploratory unless a confirmatory
+  design and multiplicity plan are defined elsewhere.
+- R-squared on means is not predictive R-squared on plots. Report it together
+  with lack of fit, pure-error CV and the number of means used.
+- Respect hierarchy: a non-significant linear parent stays when its quadratic
+  or interaction child is retained. Do not read `ns` parents as demonstrated
+  effects.
+- Optimisation and the prediction grid are restricted to the observed convex
+  hull by default (`domain = "hull"`); `domain = "box"` is a different
+  modelling decision and should be declared.
+- First-degree models return `optimum = NULL`; inspect the fitted range and
+  endpoints instead of inventing an interior optimum.
+- The example data are a single agronomic experiment (Tulio, *Passiflora
+  edulis* 'Guinezinho'). Results are conditional on that design and do not
+  establish a universal recommendation.
+
+**Síntese em português.** A função `rsm_anova_hierarchical()` acrescenta ao
+`rsmFlow` a ANOVA parcial de um modelo quadrático completo em blocos, com
+erro puro, seleção reversa em hierarquia controlada por `alpha` (sem FDR), R²
+nas médias, equação em unidades naturais e ótimos restritos ao envoltório
+observado. Quando apenas um fator permanece, ajusta uma regressão separada.
+Modelos lineares não possuem ponto estacionário e retornam `optimum = NULL`.
+
+```{r session, eval = TRUE}
+sessionInfo()
+```

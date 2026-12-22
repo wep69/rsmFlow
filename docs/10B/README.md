@@ -1,0 +1,9 @@
+# Documentation gate 10B
+
+Version 0.99.0.9001 (historical snapshot). Twelve Rmd sources, English main text with Portuguese summaries, not a complete bilingual translation. Nine existing sources retained with a new current example before the supplemental material. Three new chapters authored. The main chunks explicitly request execution; the supplementary recipes are retained and not run on build. The static coverage map distinguishes main and supplementary lexical calls; presence is not successful execution.
+
+Local integration update: the contributed chapter `v12-hierarchical-anova-and-factor-regressions.Rmd` and the export `rsm_anova_hierarchical()` were added to the coverage map for the 0.99.1.9002 local validation. The static counts in `documentation_audit.json` describe the earlier 10B snapshot; `vignette_inventory.csv` keeps the historical rows and adds the new v12 row. The current validator (`VALIDATE_DOCS_10B.R`) renders every `vignettes/*.Rmd` source. `scripts/VALIDATE_DOCS_10B.R` and `scripts/VALIDATE_WINDOWS11.R` were updated to derive the inventory from the directory instead of a hard-coded count of twelve.
+
+From the source root after installation in a clean R library, run `Rscript --vanilla scripts/VALIDATE_DOCS_10B.R`. It verifies exact installed version and exports, checks installed help, extracts/parses the R code and renders each vignette in a separate R process with logs. The strict gate requires review of all warnings. Optional recipes, graphics/export, Shiny and PDF inspection are separate gates. Do not treat the historical HTML as a new render.
+
+The mathematical coverage limitations, post-selection inference, static 3D export and optimization/inference for regularized metamodels remain open. No changes to statistical algorithms or their tests in 10B.

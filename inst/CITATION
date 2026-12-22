@@ -3,7 +3,7 @@ citHeader("To cite rsmFlow in publications, use:")
 bibentry(
   bibtype = "Manual",
   title = "rsmFlow: Design-Aware Response Surface Modelling, Optimization and Decision Support",
-  author = person("Walter E.", "Pereira"),
+  author = c(person("Walter Esfrain", "Pereira"), person("Magali Haidee", "Pereira Martinez")),
   year = "2026",
-  note = "R package version 0.2.0 (development snapshot)"
+  note = if (!is.null(meta) && !is.null(meta$Version)) paste("R package version", meta$Version) else "R package (development snapshot)"
 )

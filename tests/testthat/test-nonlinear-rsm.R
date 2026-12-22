@@ -16,7 +16,7 @@ test_that("bounded multistart provides finite nonlinear starting values", {
   d <- expand.grid(N=seq(10,150,length.out=6),P=seq(5,80,length.out=6))
   d$y <- 9*d$N/(25+d$N)*d$P/(18+d$P)+rnorm(nrow(d),0,.04)
   f <- rsm_nonlinear_fit(d,"y",c("N","P"),"michaelis_menten2",
-                         start="multistart",n_start=80,engine="nls")
+                         start="multistart",n_start=200,engine="nls")
   expect_true(all(is.finite(f$start)))
   expect_equal(f$start_search$engine,"random_multistart")
 })

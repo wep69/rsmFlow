@@ -109,6 +109,8 @@
                              seed = seed))
   }
   if (inherits(object, "rsmFlow_fit")) {
+    if (!is.null(object$polynomial_spec)) return(.rf_fixed_poly_refit(object, data))
+    if (!is.null(object$model$weights) && object$estimator == "ols") .rf_stop("Weighted OLS refit requires row-aligned weights; not implemented in this path.")
     return(rsm_fit(data, object$response, object$factors, object$order,
                    object$block, object$estimator, bounds = object$bounds,
                    coding = object$coding))

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>03_incerteza</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+<style>body{max-width:960px;margin:2rem auto;padding:0 1.3rem;font:16px/1.65 system-ui,sans-serif;color:#233940}h1,h2,h3{color:#174e53;line-height:1.25}pre{background:#eef4f3;padding:1rem;overflow:auto}code{font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bbc9ca;padding:.55rem;text-align:left}a{color:#075d75}.notice{background:#fff3d9;padding:1rem;border-left:4px solid #a76e13}</style></head>
+<body>
+<header id="title-block-header">
+<h1 class="title">03_incerteza</h1>
+</header>
+<h1 id="artigo-3.-incerteza-e-estabilidade-dos-ótimos">Artigo 3.
+Incerteza e estabilidade dos ótimos</h1>
+<p><strong>Título proposto em inglês:</strong> Bootstrap uncertainty and
+stability of constrained technical, economic and multiple-response
+optima in agricultural experiments</p>
+<p><strong>Natureza:</strong> investigação metodológica de inferência e
+decisão. <strong>Periódicos potenciais:</strong> Biometrics ou Journal
+of Agricultural, Biological and Environmental Statistics, sujeitos à
+contribuição efetivamente demonstrada.</p>
+<h2 id="justificativa-e-questão-científica">Justificativa e questão
+científica</h2>
+<p>A distribuição amostral da localização do ótimo pode ser não regular
+quando a Hessiana é quase singular, o ótimo está na fronteira ou existem
+múltiplos maximizadores. Intervalos marginais percentis não são
+conjuntos simultâneos para o vetor de fatores. Wan et al. (2016)
+fornecem uma referência para investigar conjuntos de confiança de níveis
+ótimos. A questão é como a geometria, a variância residual, a escolha do
+modelo, a dependência entre respostas e os preços modificam cobertura,
+disponibilidade e qualidade da decisão.</p>
+<h2 id="objetivos-e-hipóteses">Objetivos e hipóteses</h2>
+<p>Avaliar a cobertura e a largura de intervalos para as coordenadas e
+os valores dos ótimos; identificar situações em que a distribuição se
+concentra na fronteira; investigar métodos alternativos para erros
+heterocedásticos e soluções não únicas; estudar sensibilidade econômica
+e decisões multirresposta preservando a dependência observada. H1:
+intervalos percentis podem apresentar cobertura inadequada em
+fronteiras, baixa curvatura e heterocedasticidade. H2: reseleção pode
+alterar a distribuição amostral, sem garantia de corrigir cobertura. H3:
+reamostragem conjunta pode preservar relações entre respostas que seriam
+perdidas com reamostragem separada; isso não assegura cobertura conjunta
+nominal.</p>
+<h2 id="métodos-protocolo-ademp">Métodos (protocolo ADEMP)</h2>
+<p>Aims e estimands: máximo técnico da média, máximo de receita líquida
+sob preços especificados, coordenadas únicas ou conjunto de
+maximizadores, valor ótimo e perda de decisão. Para múltiplas respostas,
+declarar pesos, transformações e restrições; para preço fixo, manter
+unidades monetárias consistentes. Diferenciar confiança sobre a média de
+predição de uma observação futura.</p>
+<p>Data-generating mechanisms: utilizar os 32 cenários da 09D como base,
+expandindo para curvatura próxima de zero, empates, fronteiras, selas e
+respostas correlacionadas. Incluir homocedasticidade e
+heterocedasticidade, delineamentos com diferentes orçamentos e blocos
+quando a reamostragem respeitar a unidade experimental. Fixar regiões e
+obter a verdade por solução analítica, enumeração de faces ou
+verificação independente; não usar uma solução pontual arbitrária como
+verdade quando há empate.</p>
+<p>Methods: residual, paramétrico e pares, modelo completo, fórmula
+selecionada fixa e reseleção em cada réplica. Investigar wild bootstrap,
+conjuntos de confiança para ótimos e métodos simultâneos como extensões
+a implementar e validar, não recursos já certificados. Usar BCa apenas
+nas condições sustentadas pelo método e pela estimabilidade do
+jackknife; não pressupor validade na fronteira. Para respostas
+correlacionadas, reamostrar vetores/resíduos por unidade, não nutrientes
+ou respostas isoladamente. Não utilizar bootstrap IID em presença de
+dependência não modelada.</p>
+<p>Performance: cobertura condicional entre intervalos disponíveis e
+sucesso incondicional sobre todas as simulações, largura, viés, RMSE,
+frequência de fronteira, indisponibilidade, perda de decisão e custo.
+Avaliar cobertura marginal e simultânea separadamente. Definir antes da
+execução margens aceitáveis por estimando e cenários; relatar erro Monte
+Carlo. Pela aproximação binomial, 2.000 conjuntos independentes dão erro
+Monte Carlo de aproximadamente 0,00487 sob cobertura 0,95; usar piloto e
+precisão para ajustar M. Começar com 1.999 réplicas por conjunto para
+avaliação confirmatória e analisar sensibilidade a B; B não substitui M
+(Morris et al., 2019).</p>
+<h2 id="resultados-planejados-e-evidência-existente">Resultados
+planejados e evidência existente</h2>
+<p>Tabela 1: geradores e geometria verdadeira. Tabela 2: cobertura,
+disponibilidade e largura por cenário e estimando. Figura 1: cobertura e
+erro Monte Carlo com linha nominal. Figura 2: distribuição das
+coordenadas e massa na fronteira. Figura 3: sensibilidade de ótimos
+econômicos aos preços. Figura 4: regiões ou conjuntos de confiança
+multirresposta após validação. Anexar dados simulados, código e
+falhas.</p>
+<p>O piloto 09D em Python avaliou 1.280 conjuntos, 509.440 réplicas e
+17.920 registros de intervalos, somente para o quadrático completo e
+bootstrap residual/paramétrico. A auditoria 09E identificou 330 de 448
+combinações com cobertura inferior a 95%; a proporção não constitui
+teste formal de subcobertura, e o piloto tem apenas 40 conjuntos por
+cenário. Nenhuma superioridade inferencial está demonstrada. A
+reseleção, pares, métodos conjuntos e alternativas inferenciais ainda
+requerem avaliação em R e estudos confirmatórios.</p>
+<h2 id="referências-essenciais">Referências essenciais</h2>
+<p>Wan, F., Liu, W., Bretz, F., &amp; Han, Y. (2016). Confidence sets
+for optimal factor levels of a response surface. Biometrics, 72(4),
+1285–1293. https://doi.org/10.1111/biom.12500</p>
+<p>Morris, T. P., White, I. R., &amp; Crowther, M. J. (2019). Using
+simulation studies to evaluate statistical methods. Statistics in
+Medicine. https://doi.org/10.1002/sim.8086</p>
+</body>
+</html>

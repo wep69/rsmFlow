@@ -1,0 +1,20 @@
+# Run from package source root after installing the current development snapshot.
+# Rscript scripts/VALIDATE_SHINY_10D.R validation/shiny10d
+args <- commandArgs(trailingOnly=TRUE)
+out <- if(length(args)) args[1L] else 'validation/shiny10d'
+if(dir.exists(out) && length(list.files(out,all.files=TRUE,no..=TRUE))) stop('Choose an empty output directory.')
+dir.create(out,recursive=TRUE,showWarnings=FALSE)
+if(!requireNamespace('rsmFlow',quietly=TRUE) || utils::packageVersion('rsmFlow') < '0.99.0.9003') stop('Install the current snapshot first.')
+if(!requireNamespace('shiny',quietly=TRUE) || utils::packageVersion('shiny') < '1.5.0') stop('Install Shiny >= 1.5.0.')
+if(!requireNamespace('testthat',quietly=TRUE)) stop('Install testthat.')
+library(rsmFlow)
+paths <- c(system.file('shiny','app.R',package='rsmFlow'),system.file('shiny-legacy','app.R',package='rsmFlow'))
+if(any(!nzchar(paths))) stop('Missing installed app resources.')
+for(p in paths) parse(file=p,encoding='UTF-8')
+writeLines(capture.output(sessionInfo()),file.path(out,'sessionInfo.txt'))
+res <- testthat::test_file('tests/testthat/test-shiny-10d.R',reporter='summary')
+d <- as.data.frame(res); saveRDS(res,file.path(out,'test-results.rds'))
+cols <- intersect(c('file','test','failed','error','warning','skipped','passed'),names(d))
+write.csv(d[cols],file.path(out,'test-results.csv'),row.names=FALSE)
+if(nrow(d)!=7L || any(d$failed>0L) || any(d$error) || any(d$skipped) || any(d$warning>0L)) stop('Shiny test gate not passed; inspect test-results.csv.')
+writeLines(c('PASS: parse and seven server/helper test cases.','PENDING: browser, downloads, interactive rendering and visual review.'),file.path(out,'status.txt'))
