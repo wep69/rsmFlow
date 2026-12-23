@@ -7,7 +7,9 @@
 #   README_TAB_DIR output directory for CSV/Markdown tables (default: man/figures/readme/tables)
 
 lib <- Sys.getenv("README_LIB")
-if (nzchar(lib)) .libPaths(c(lib, .libPaths()))
+if (nzchar(lib)) {
+  .libPaths(c(strsplit(lib, .Platform$path.sep, fixed = TRUE)[[1]], .libPaths()))
+}
 out_dir <- Sys.getenv("README_FIG_DIR", "man/figures/readme")
 tab_dir <- Sys.getenv("README_TAB_DIR", file.path(out_dir, "tables"))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -206,17 +208,20 @@ save_png(p4b, "fig04b-desirability.png")
 # ============================================================================
 # Example 5. Hierarchical ANOVA, reduced RSM and single-factor regressions
 # ============================================================================
-dat5 <- read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv", package = "rsmFlow"),
+dat5 <- read.csv(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv", package = "rsmFlow"),
                  stringsAsFactors = FALSE)
 fit5 <- rsm_anova_hierarchical(dat5, "MS_Total_g", c("GB", "CE"), "Bloco",
                                alpha = 0.10, goal = "max",
-                               reference = c(GB = 0, CE = 0.40))
+                               reference = c(GB = 0, CE = 0.40),
+                               decimal.mark = ".")
 alt5 <- rsm_anova_hierarchical(dat5, "Altura_m", c("GB", "CE"), "Bloco",
                                alpha = 0.10, goal = "max",
-                               reference = c(GB = 0, CE = 0.40))
+                               reference = c(GB = 0, CE = 0.40),
+                               decimal.mark = ".")
 mn5 <- rsm_anova_hierarchical(dat5, "Mn_mg_kg", c("GB", "CE"), "Bloco",
                               alpha = 0.10, goal = "none",
-                              reference = c(GB = 0, CE = 0.40))
+                              reference = c(GB = 0, CE = 0.40),
+                              decimal.mark = ".")
 
 a5 <- fit5$anova
 src_en <- c(
@@ -287,11 +292,14 @@ p5 <- ggplot(grid5, aes(f1, f2, fill = pred)) +
              colour = "black", size = 2.4) +
   geom_point(data = max5, aes(f1, f2), inherit.aes = FALSE,
              colour = "#cb181d", shape = 4, size = 4.5, stroke = 1.3) +
+  annotate("label", x = 0.15, y = 5.55, hjust = 0, vjust = 1,
+           label = paste0(fit5$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * fit5$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(0.4, 5.6)) +
   scale_fill_gradient(low = "#f7fbff", high = "#08519c") +
-  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)",
-       title = "Reduced RSM for total dry mass (MS_Total_g)",
-       caption = "Black: treatment means; red cross: constrained maximum on the observed hull. R2 on 10 means = 80.9%; lack-of-fit p = 0.841.") +
-  theme_readme()
+  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)") +
+  theme_minimal(base_size = 11)
 save_png(p5, "fig05-hierarchical-rsm.png", width = 9, height = 5.7)
 
 # Figure 6: single-factor regressions (Altura_m on CE; Mn_mg_kg on GB)
@@ -303,10 +311,14 @@ ce_line$predicted <- ce_coef$estimativa[ce_coef$termo_interno == "(Intercept)"] 
 p6 <- ggplot(ce_line, aes(CE, predicted)) +
   geom_line(colour = "#08519c", linewidth = 1.1) +
   geom_point(data = ce_means, aes(.f2, .y), inherit.aes = FALSE, size = 2.6) +
-  labs(x = "CE (dS/m)", y = "Plant height (m)",
-       title = "Altura_m: CE-only regression",
-       caption = "Five CE marginal means; R2 = 97.4% on means; linear model, optimum = NULL.") +
-  theme_readme(base_size = 10)
+  annotate("label", x = 4.95, y = 1.123, hjust = 1, vjust = 1,
+           label = paste0(alt5$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * alt5$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(1.005, 1.125)) +
+  scale_y_continuous(breaks = seq(1.025, 1.10, by = 0.025)) +
+  labs(x = "CE (dS/m)", y = "Plant height (m)") +
+  theme_minimal(base_size = 11)
 save_png(p6, "fig06-hierarchical-altura.png", width = 6.4, height = 4.8)
 
 gb_means <- mn5$means
@@ -317,10 +329,13 @@ gb_line$predicted <- gb_coef$estimativa[gb_coef$termo_interno == "(Intercept)"] 
 p7 <- ggplot(gb_line, aes(GB, predicted)) +
   geom_line(colour = "#08519c", linewidth = 1.1) +
   geom_point(data = gb_means, aes(.f1, .y), inherit.aes = FALSE, size = 2.6) +
-  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)",
-       title = "Mn_mg_kg: GB-only regression (n = 30)",
-       caption = "Three blocks; R2 = 45.3% on means; linear model, optimum = NULL.") +
-  theme_readme(base_size = 10)
+  annotate("label", x = 10.4, y = 187.5, hjust = 1, vjust = 1,
+           label = paste0(mn5$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * mn5$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(160, 189)) +
+  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)") +
+  theme_minimal(base_size = 11)
 save_png(p7, "fig07-hierarchical-mn.png", width = 6.4, height = 4.8)
 
 cat("\nAll README figures and tables written to", normalizePath(out_dir), "\n")

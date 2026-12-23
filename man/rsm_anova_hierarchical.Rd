@@ -76,8 +76,9 @@ Values are formatted according to their magnitude.}
 \value{
 An object of class `rsmFlow_anova` with the partial and sequential
   ANOVA tables (including `cv_pct`), `cv_pct`, selection log, final natural
-  model, coefficients, R2 on means, lack-of-fit test, equation and
-  HTML-superscript equation in original GB/CE units,
+  model, coefficients, `means`, `r2_means` (R2 on means, adjusted R2, n
+  means, k, model p value), lack-of-fit test, equation and HTML-superscript
+  equation in original GB/CE units,
   `equation_coefficients` (raw-scale coefficients with EP/p/sigla),
   `terms_original`, `has_quadratic`, `model_degree`, and (only for
   quadratic or higher-order models) the constrained critical point/optima,
@@ -92,31 +93,70 @@ it fits a separate one-factor polynomial regression. R-squared is calculated
 on treatment means (RSM) or marginal means of the retained factor.
 }
 \details{
-Both ANOVA tables carry the experimental coefficient of variation,
-`CV (%) = 100 * sqrt(QM Residuo) / mean(y)`. Significance symbols are
-`**` (p < 0.01), `*` (p < 0.05), a filled triangle (p <= alpha) and `ns`.
-The equation places the significance symbol as a superscript between the
-coefficient and the variable (for example, `-0.145` followed by a
-superscript triangle and `(CE - 0.40)^2`).
+Both ANOVA tables (`anova` and `anova_sequential`) carry the experimental
+coefficient of variation in the column `cv_pct`, computed as
+`CV (%) = 100 * sqrt(QM Residuo) / mean(y)` (the same value is also returned
+as `cv_pct`). Significance symbols are `**` (p < 0.01), `*` (p < 0.05), a
+filled triangle (p <= alpha) and `ns`; they are used in the ANOVA tables and
+in the equations. The printed equation follows `y_hat = b0 + b1*x1 + ...`
+and places the significance symbol as a superscript between each coefficient
+and its variable (for example `-0.145` followed by a superscript filled
+triangle and `CE^2`); `equation_html` provides the HTML-superscript version
+for reports.
+
 Critical points/maxima/minima are computed only for models that retain at
 least one quadratic or higher-order term; purely first-degree models
 (linear in one factor or a two-factor plane) are monotone/planar and have
-no maximum or minimum. The mathematical nature of each stationary point is
-reported; a single agronomic "goal" is not required and `goal` is kept only
-for backward compatibility (default `"none"`).
+no maximum or minimum (`optimum = NULL`). The mathematical nature of each
+stationary point is reported; a single agronomic "goal" is not required and
+`goal` is kept only for backward compatibility (default `"none"`).
+
+For R2 on means, let `ybar_i` be each observed treatment mean (RSM) or
+marginal mean of the retained factor (single-factor regression) and `yhat_i`
+the corresponding model prediction averaged over the blocks. Then
+`R2 = 1 - sum_i (ybar_i - yhat_i)^2 / sum_i (ybar_i - ybar)^2` and
+`R2_adj = 1 - (1 - R2) * (n - 1) / (n - k - 1)`, where `n` is the number of
+means (for example, 10 treatment means in a 3 x 3 + centre RSM or 5 marginal
+means in a single-factor fit) and `k` is the number of retained slope terms.
+`r2_means` stores the value, adjusted R2, number of means, k, type of means,
+model F and p value. These are descriptive measures of the fitted means:
+they are not a plot-level predictive R2 and they do not include selection
+uncertainty. The reported model p value compares the final model with the
+block-only model using the pure-error mean square; the lack-of-fit test
+compares the final model with the saturated treatment-cell model, also
+against pure error.
 
 The reported equation is always written in the ORIGINAL factor values
-(`GB` and `CE`, without the centering offset): the same final model space is
-reparameterized/fitted in original units and `equation_coefficients` gives
-its intercept, slopes, standard errors, p-values and significance symbols.
-ANOVA and hierarchical selection keep the centered parameterization
+(`GB` and `CE`, without the centering offset), for example
+`9.856 - 0.085*GB + 0.583*CE - 0.145*CE^2` (with the significance symbols on
+the coefficients); `decimal.mark` controls the decimal separator. The same
+final model space is reparameterized/fitted in original units and
+`equation_coefficients` gives its intercept, slopes, standard errors,
+t values, p values, confidence limits and significance symbols. ANOVA and
+hierarchical selection keep the centered parameterization
 (`CE - reference`) because the split of linear/quadratic partial sums of
 squares depends on the coding center. The two parameterizations are
 equivalent for fitted values, R2 and lack-of-fit; a linear-term test can
 differ between them when a quadratic term is present.
 }
+\section{Figures}{
+ The returned `means` and `optimum$grid` support the
+recommended displays. Plot only the treatment means (`means`; RSM) or the
+marginal means (single-factor regressions), never the individual
+replicates. For RSM, draw the predicted surface restricted to the observed
+convex hull (`optimum$grid`), without a main title, and show the marker for
+a critical point only for models with a quadratic or interaction term.
+Inside the plotting area (in a free white box that does not overlap points
+or curves) put only the fitted equation and `R2` on means; do not put
+adjusted R2, model or lack-of-fit p values, coefficient lists or extra notes
+in the figure. Explain the significance symbols and the meaning of R2 on
+means in the figure caption or report. Use units consistently on axes and
+tables (for example mL/L, dS/m, g and mg/kg), and choose
+`decimal.mark = "."` for English-language equations and decimal points.
+}
+
 \examples{
-dat <- read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv",
+dat <- read.csv(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv",
                             package = "rsmFlow"))
 fit <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                               alpha = 0.10, goal = "max",

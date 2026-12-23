@@ -4,7 +4,7 @@
 
 # rsmFlow 0.99.1.9002 (11C)
 
-* Added `rsm_anova_hierarchical()` for blocked two-factor experiments: partial ANOVA decomposition (linear, quadratic, L×L and lack-of-fit terms) with pure-error denominator, backward hierarchical selection with a user-supplied `alpha`, single-factor fallback regressions, R-squared on treatment or marginal means, natural-unit equations and constrained optima. No multiple-testing correction is applied. Added the Tulio example data, a vignette (`12-hierarchical-anova-and-factor-regressions`), documentation and regression/guardrail tests.
+* Added `rsm_anova_hierarchical()` for blocked two-factor experiments: partial ANOVA decomposition (linear, quadratic, L×L and lack-of-fit terms) with pure-error denominator, backward hierarchical selection with a user-supplied `alpha`, single-factor fallback regressions, R-squared on treatment or marginal means, natural-unit equations and constrained optima. No multiple-testing correction is applied. Added the bundled hierarchical ANOVA example data (`rsmFlow_exemplo_anova_hierarquica.csv`), a vignette (`12-hierarchical-anova-and-factor-regressions`), documentation and regression/guardrail tests.
 * Prepared the local-only two-stage release workflow and Windows binary verification. No runtime certification or publication performed. Statistical algorithms and existing tests are unchanged.
 
 # rsmFlow 0.99.1.9001 (11B)

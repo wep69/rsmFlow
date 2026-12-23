@@ -37,7 +37,7 @@ equation.
 ```{r data, eval = TRUE}
 library(rsmFlow)
 
-dat <- read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv",
+dat <- read.csv(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv",
                             package = "rsmFlow"),
                 stringsAsFactors = FALSE)
 str(dat)
@@ -332,8 +332,8 @@ the selection step explicit.
   modelling decision and should be declared.
 - First-degree models return `optimum = NULL`; inspect the fitted range and
   endpoints instead of inventing an interior optimum.
-- The example data are a single agronomic experiment (Tulio, *Passiflora
-  edulis* 'Guinezinho'). Results are conditional on that design and do not
+- The example data are a single agronomic experiment (*Passiflora edulis*
+  'Guinezinho'). Results are conditional on that design and do not
   establish a universal recommendation.
 
 **Síntese em português.** A função `rsm_anova_hierarchical()` acrescenta ao

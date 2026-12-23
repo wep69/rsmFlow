@@ -1,15 +1,15 @@
 # Regression and guardrail tests for rsm_anova_hierarchical()
-# Reference values come from the local Tulio experiment analysis (see
-# inst/extdata/rsmFlow_exemplos_tulio.csv and the contribution guide).
+# Reference values come from the bundled hierarchical ANOVA example (see
+# inst/extdata/rsmFlow_exemplo_anova_hierarquica.csv).
 
-tulio_data <- function() {
-  utils::read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv",
+exemplo_data <- function() {
+  utils::read.csv(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv",
                               package = "rsmFlow"),
                   stringsAsFactors = FALSE)
 }
 
 test_that("MS_Total_g: RSM, R2 on means, partial ANOVA and hull optimum", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   fit <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                 alpha = 0.10, goal = "max",
                                 reference = c(GB = 0, CE = 0.40))
@@ -112,7 +112,7 @@ test_that("MS_Total_g: RSM, R2 on means, partial ANOVA and hull optimum", {
 })
 
 test_that("Altura_m and Mn_mg_kg: single-factor regressions, no optima for linear models", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   fa <- rsm_anova_hierarchical(dat, "Altura_m", c("GB", "CE"), "Bloco",
                                alpha = 0.10, goal = "max",
                                reference = c(GB = 0, CE = 0.40))
@@ -146,13 +146,13 @@ test_that("Altura_m and Mn_mg_kg: single-factor regressions, no optima for linea
   expect_equal(fm$anova$gl[fm$anova$fonte == "Residuo"], 18L)
 
   # Parsing, help topic and examples data ship with the package
-  expect_true(nzchar(system.file("extdata", "rsmFlow_exemplos_tulio.csv",
+  expect_true(nzchar(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv",
                                  package = "rsmFlow")))
   expect_true(length(utils::help("rsm_anova_hierarchical", package = "rsmFlow")) > 0L)
 })
 
 test_that("alpha is a formal, validated and effective selection argument", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   f05 <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                 alpha = 0.05, goal = "max")
   expect_identical(f05$alpha, 0.05)
@@ -177,7 +177,7 @@ test_that("alpha is a formal, validated and effective selection argument", {
 })
 
 test_that("goal controls the adopted optimum while both extremes are always reported", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   fmax <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                  goal = "max", reference = c(GB = 0, CE = 0.40))
   fmin <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
@@ -227,7 +227,7 @@ test_that("univariate quadratic selection returns stationary maximum inside the 
 })
 
 test_that("decimal.mark and explicit coding arguments behave as documented", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   f_en <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                  alpha = 0.10, goal = "max",
                                  reference = c(GB = 0, CE = 0.40),
@@ -269,7 +269,7 @@ test_that("decimal.mark and explicit coding arguments behave as documented", {
 })
 
 test_that("domain='box' is a different, explicitly requested optimization domain", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   f_hull <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                    goal = "max", reference = c(GB = 0, CE = 0.40),
                                    domain = "hull")
@@ -288,7 +288,7 @@ test_that("domain='box' is a different, explicitly requested optimization domain
 })
 
 test_that("guardrails reject invalid data and arguments with clear errors", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   expect_error(rsm_anova_hierarchical(as.list(dat), "MS_Total_g", c("GB", "CE"), "Bloco"),
                "data.frame")
   expect_error(rsm_anova_hierarchical(dat, "missing", c("GB", "CE"), "Bloco"),
@@ -345,7 +345,7 @@ test_that("guardrails reject invalid data and arguments with clear errors", {
 })
 
 test_that("print method summarises the fitted object and returns it invisibly", {
-  dat <- tulio_data()
+  dat <- exemplo_data()
   fit <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                 alpha = 0.10, goal = "max",
                                 reference = c(GB = 0, CE = 0.40))

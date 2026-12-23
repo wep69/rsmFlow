@@ -317,32 +317,35 @@ desirability_plot
 
 ### 5. Hierarchical ANOVA, reduced RSM and single-factor regressions
 
-Version 1.0.0 adds `rsm_anova_hierarchical()` for blocked two-factor experiments. It fits the complete quadratic model in a randomized complete block design, decomposes the 9 treatment degrees of freedom (two linear, two quadratic, one interaction and lack of fit), tests partial terms against the **pure-error** mean square from replicated treatment cells, and performs backward hierarchical selection at a formal `alpha` (default 0.10; no FDR). If only one factor remains, it fits a one-factor regression. The example uses the bundled *Passiflora edulis* 'Guinezinho' data (`rsmFlow_exemplos_tulio.csv`): four blocks and ten treatments for growth and biomass, with three blocks and 30 observations for foliar Mn because B4 is missing for that nutrient.
+Version 1.0.0 adds `rsm_anova_hierarchical()` for blocked two-factor experiments. It fits the complete quadratic model in a randomized complete block design, decomposes the 9 treatment degrees of freedom (two linear, two quadratic, one interaction and lack of fit), tests partial terms against the **pure-error** mean square from replicated treatment cells, and performs backward hierarchical selection at a formal `alpha` (default 0.10; no FDR). If only one factor remains, it fits a one-factor regression. The example uses the bundled hierarchical ANOVA data (`rsmFlow_exemplo_anova_hierarquica.csv`) from a blocked two-factor *Passiflora edulis* 'Guinezinho' experiment: four blocks and ten treatments for growth and biomass, with three blocks and 30 observations for foliar Mn because B4 is missing for that nutrient.
 
 ```r
 library(rsmFlow)
 library(ggplot2)
 
-dat <- read.csv(system.file("extdata", "rsmFlow_exemplos_tulio.csv", package = "rsmFlow"),
+dat <- read.csv(system.file("extdata", "rsmFlow_exemplo_anova_hierarquica.csv", package = "rsmFlow"),
                 stringsAsFactors = FALSE)
 
 total <- rsm_anova_hierarchical(dat, "MS_Total_g", c("GB", "CE"), "Bloco",
                                 alpha = 0.10, goal = "max",
-                                reference = c(GB = 0, CE = 0.40))
+                                reference = c(GB = 0, CE = 0.40),
+                                decimal.mark = ".")
 altura <- rsm_anova_hierarchical(dat, "Altura_m", c("GB", "CE"), "Bloco",
                                  alpha = 0.10, goal = "max",
-                                 reference = c(GB = 0, CE = 0.40))
+                                 reference = c(GB = 0, CE = 0.40),
+                                 decimal.mark = ".")
 mn <- rsm_anova_hierarchical(dat, "Mn_mg_kg", c("GB", "CE"), "Bloco",
                              alpha = 0.10, goal = "none",
-                             reference = c(GB = 0, CE = 0.40))
+                             reference = c(GB = 0, CE = 0.40),
+                             decimal.mark = ".")
 
-total$anova[, c("fonte", "gl", "sq", "qm", "F", "p", "sigla")]
+total$anova[, c("fonte", "gl", "sq", "qm", "F", "p", "sigla", "cv_pct")]
 total
 altura
 mn
 ```
 
-**Table 5.** Partial (type III) ANOVA for `MS_Total_g` from `total$anova` (source labels translated from the returned Portuguese labels; `qm` = mean square, `sigla` = significance symbol).
+**Table 5.** Partial (type III) ANOVA for `MS_Total_g` from `total$anova` (source labels translated from the returned Portuguese labels; `qm` = mean square, `sigla` = significance symbol). Both `anova` and `anova_sequential` carry the experimental coefficient of variation in the column `cv_pct`; for `MS_Total_g`, `cv_pct` = 9.956% (`CV = 100 * sqrt(MS Residual) / mean(y)`).
 
 | Source | df | SS | MS | F | p | Sig. |
 |---|---:|---:|---:|---:|---:|:---:|
@@ -376,59 +379,72 @@ mn
 ```r
 # Reduced RSM for MS_Total_g on the observed convex hull
 grid <- total$optimum$grid
-rsm_plot <- ggplot(grid, aes(f1, f2, fill = pred)) +
+p_total <- ggplot(grid, aes(f1, f2, fill = pred)) +
   geom_tile(width = diff(range(grid$f1)) / 200 * 1.02,
             height = diff(range(grid$f2)) / 200 * 1.02) +
   geom_point(data = total$means, aes(.f1, .f2), inherit.aes = FALSE, size = 2.4) +
   geom_point(data = as.data.frame(total$optimum$maximum), aes(f1, f2),
              inherit.aes = FALSE, colour = "#cb181d", shape = 4, size = 4.5, stroke = 1.3) +
+  annotate("label", x = 0.15, y = 5.55, hjust = 0, vjust = 1,
+           label = paste0(total$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * total$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(0.4, 5.6)) +
   scale_fill_gradient(low = "#f7fbff", high = "#08519c") +
-  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)",
-       title = "Reduced RSM for total dry mass (MS_Total_g)",
-       caption = "Black: treatment means; red cross: constrained maximum on the observed hull. R2 on 10 means = 80.9%; lack-of-fit p = 0.841.") +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold"), plot.caption = element_text(size = 8))
-rsm_plot
+  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)") +
+  theme_minimal(base_size = 11)
+p_total
 
 # Single-factor natural-unit regressions for Altura_m (CE) and Mn_mg_kg (GB)
 ce_line <- data.frame(CE = seq(min(dat$CE), max(dat$CE), length.out = 200))
 ce_b <- altura$equation_coefficients$estimativa[
   altura$equation_coefficients$termo_interno %in% c("(Intercept)", ".f2")]
 ce_line$predicted <- ce_b[1] + ce_b[2] * ce_line$CE
-ggplot(ce_line, aes(CE, predicted)) +
+p_altura <- ggplot(ce_line, aes(CE, predicted)) +
   geom_line(colour = "#08519c", linewidth = 1.1) +
   geom_point(data = altura$means, aes(.f2, .y), inherit.aes = FALSE, size = 2.6) +
-  labs(x = "CE (dS/m)", y = "Plant height (m)", title = "Altura_m: CE-only regression",
-       caption = "Five CE marginal means; R2 = 97.4% on means; linear model, optimum = NULL.") +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold"), plot.caption = element_text(size = 8))
+  annotate("label", x = 4.95, y = 1.123, hjust = 1, vjust = 1,
+           label = paste0(altura$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * altura$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(1.005, 1.125)) +
+  scale_y_continuous(breaks = seq(1.025, 1.10, by = 0.025)) +
+  labs(x = "CE (dS/m)", y = "Plant height (m)") +
+  theme_minimal(base_size = 11)
+p_altura
 
 gb_line <- data.frame(GB = seq(min(dat$GB, na.rm = TRUE), max(dat$GB, na.rm = TRUE), length.out = 200))
 gb_b <- mn$equation_coefficients$estimativa[
   mn$equation_coefficients$termo_interno %in% c("(Intercept)", ".f1")]
 gb_line$predicted <- gb_b[1] + gb_b[2] * gb_line$GB
-ggplot(gb_line, aes(GB, predicted)) +
+p_mn <- ggplot(gb_line, aes(GB, predicted)) +
   geom_line(colour = "#08519c", linewidth = 1.1) +
   geom_point(data = mn$means, aes(.f1, .y), inherit.aes = FALSE, size = 2.6) +
-  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)", title = "Mn_mg_kg: GB-only regression (n = 30)",
-       caption = "Three blocks; R2 = 45.3% on means; linear model, optimum = NULL.") +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold"), plot.caption = element_text(size = 8))
+  annotate("label", x = 10.4, y = 187.5, hjust = 1, vjust = 1,
+           label = paste0(mn$equation, "\n",
+                          sprintf("R\u00b2 = %.1f%%", 100 * mn$r2_means$value)),
+           size = 3.0, lineheight = 0.95, fill = "white") +
+  coord_cartesian(ylim = c(160, 189)) +
+  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)") +
+  theme_minimal(base_size = 11)
+p_mn
 ```
 
 ![Reduced response surface for total dry mass](man/figures/readme/fig05-hierarchical-rsm.png)
 
-*Figure 5. Reduced RSM for `MS_Total_g` on the observed convex hull (GB × CE). Tiles show predicted total dry mass; black dots are the ten treatment means; the red cross marks the constrained maximum at GB = 0 and CE = 2.00 dS/m (predicted 10.44 g). The hull is used for prediction and optimization; no extrapolation outside the observed factor combinations is performed by default.*
+*Figure 5. Reduced RSM for `MS_Total_g` on the observed convex hull (GB × CE). Tiles show predicted total dry mass; black dots are the ten treatment means; the red cross marks the constrained maximum at GB = 0 and CE = 2.00 dS/m (predicted 10.44 g). The white box inside the plotting area contains only the fitted equation in original GB/CE units and the R² on means (80.9%); the lack-of-fit p value (0.841) and other statistics are reported in Tables 5 and 6. The hull is used for prediction and optimization; no extrapolation outside the observed factor combinations is performed by default.*
 
 | Altura_m: CE-only regression | Mn_mg_kg: GB-only regression |
 |---|---|
 | ![Altura_m CE-only regression](man/figures/readme/fig06-hierarchical-altura.png) | ![Mn_mg_kg GB-only regression](man/figures/readme/fig07-hierarchical-mn.png) |
 
-*Figure 6. Single-factor fits returned when only one factor survives selection. Left: `Altura_m` decreases linearly with CE (five marginal means; R² = 97.4%); right: `Mn_mg_kg` decreases linearly with GB (five marginal means from 30 plots in three blocks; R² = 45.3%). Both are first-degree models, so `optimum = NULL`: there is no interior stationary point to report.*
+*Figure 6. Single-factor fits returned when only one factor survives selection. Left: `Altura_m` decreases linearly with CE (five marginal means; `**` p < 0.01; R² = 97.4%); right: `Mn_mg_kg` decreases linearly with GB (five marginal means from 30 plots in three blocks; `*` p < 0.05; R² = 45.3%). Each panel contains only the observed means, the fitted line and the original-unit equation with R² on means; there is no main title and no individual replicate is plotted. Both are first-degree models, so `optimum = NULL`: there is no interior stationary point to report.*
 
 **Interpretation.** In `MS_Total_g`, the global 9-df treatment test is not significant (p = 0.178), yet the pure-error-based partial tests identify GB linear (p = 0.040), CE linear (p = 0.035) and CE quadratic (p = 0.043), with no lack of fit (p = 0.834). Hierarchical selection keeps CE linear as the parent of CE quadratic even though its p-value in the final reduced model is 0.192 (`total$coefficients`; the quadratic term has p = 0.067 in that table); the final RSM retains GB + CE + CE², explains 80.9% of the variation among the ten treatment means, and has its constrained maximum on the GB boundary at GB = 0, CE = 2.00 dS/m (10.44 g). The apparent conflict between the non-significant global treatment test and the significant partial terms is expected in a non-orthogonal design with an extra low-low point (T10); report both and interpret selection as exploratory.
 
-For `Altura_m`, only CE linear is retained: a single-factor regression with R² = 97.4% on five marginal means (p = 0.0024; lack-of-fit p = 0.896). For `Mn_mg_kg`, the 10 missing values in B4 leave 30 plots in three blocks (18 residual df); only GB linear is retained (R² = 45.3% on five marginal means; p = 0.030; lack-of-fit p = 0.603). Both linear models return `optimum = NULL` by design. The `alpha` argument is a real screening choice (Table 7): lowering it to 0.05 reduces `MS_Total_g` to CE-only and lowering it to 0.01 removes all terms; raw p-values are not adjusted for multiplicity or selection. The reparameterized equation in original GB/CE units is printed by `total`, and `total$equation_coefficients` gives its standard errors, p-values and significance symbols (▲ means p ≤ alpha; `ns` in a retained parent means it was kept only by hierarchy).
+For `Altura_m`, only CE linear is retained: a single-factor regression with R² = 97.4% on five marginal means (p = 0.0024; lack-of-fit p = 0.896; CV = 5.86%). For `Mn_mg_kg`, the 10 missing values in B4 leave 30 plots in three blocks (18 residual df); only GB linear is retained (R² = 45.3% on five marginal means; p = 0.030; lack-of-fit p = 0.603; CV = 8.13%). Both linear models return `optimum = NULL` by design. The `alpha` argument is a real screening choice (Table 7): lowering it to 0.05 reduces `MS_Total_g` to CE-only and lowering it to 0.01 removes all terms; raw p-values are not adjusted for multiplicity or selection.
+
+The function returns the equation in original GB/CE units: for `MS_Total_g`, with `decimal.mark = "."`, it is **ŷ = 9.856 − 0.085▲GB + 0.583CE − 0.145▲CE²**, with the significance symbols superscripted between each coefficient and its variable in the HTML version (`▲` = p ≤ alpha; `**` = p < 0.01; `*` = p < 0.05; `ns` = not significant). The CE linear coefficient is kept as a hierarchical parent although it is non-significant in the reduced model (`ns`), and `total$coefficients` reports its p-value (0.192); `total$equation_coefficients` gives the raw-scale intercept, slopes, standard errors, t and p values, confidence limits and symbols. The R² shown in each figure is computed on the ten treatment means (RSM) or five marginal means (single-factor fit), not on individual plots, and does not include selection uncertainty; adjusted R² and model p values remain available in `total$r2_means` and the tables.
 
 ---
 
@@ -464,7 +480,7 @@ Other capabilities available through the R API include: GLM response surfaces (P
 - **No blanket guarantee.** Software validation is not evidence of universal inferential validity. Response surfaces are conditional on the design, experimental region and model; stationary points may be saddles, boundary points, non-unique or outside the region. Optimisation on the observed convex hull is not a global certificate.
 - **Selection and uncertainty.** `rsm_anova_hierarchical()` uses raw p-values with no FDR or multiplicity correction; its standard errors, R² and optima do not include selection uncertainty. R² on means is descriptive of treatment means, not a predictive R² for individual plots. First-degree models return `optimum = NULL`.
 - **Bootstrap and regularized models.** Bootstrap intervals are experimental and marginal (not simultaneous); pilot coverage is below nominal in several settings. Regularized metamodels and neural networks are exploratory predictive alternatives and may have rank-deficient folds or non-converged fits.
-- **Agronomic use.** Simulated data and the bundled *Passiflora edulis* example illustrate methods; they are not fertilizer or management recommendations. Confirm optima in independent experiments and report the selection procedure, region and limitations. Read `inst/LIMITATIONS.md` before applied use.
+- **Agronomic use.** Simulated data and the bundled hierarchical ANOVA example illustrate methods; they are not fertilizer or management recommendations. Confirm optima in independent experiments and report the selection procedure, region and limitations. Read `inst/LIMITATIONS.md` before applied use.
 
 ---
 
