@@ -85,7 +85,7 @@ packageVersion("rsmFlow")
 
 ## Five self-contained examples
 
-Each example below can be copied into a fresh R session after installing `rsmFlow` with `dependencies = TRUE`. Each uses only that code plus the installed package; the figures and tables shown are the actual outputs used for interpretation. All simulated data are for illustration and are not agronomic recommendations.
+Each example below can be copied into a fresh R session after installing `rsmFlow` with `dependencies = TRUE`. Each uses only that code plus the installed package; the figures and tables shown are the actual outputs used for interpretation. All simulated data are for illustration and are not agronomic recommendations. Every code block in this section was executed in a fresh R 4.6.2 session against rsmFlow 1.0.0; the figure and table assets can be regenerated with [`scripts/README_figures.R`](https://github.com/wep69/rsmFlow/blob/main/scripts/README_figures.R).
 
 ### 1. Design information: circumscribed CCD vs Box-Behnken
 
