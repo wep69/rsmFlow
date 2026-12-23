@@ -104,7 +104,7 @@ cat(sprintf("\nExample 2: R2=%.4f R2adj=%.4f RMSE=%.4f optimum N=%.2f K=%.2f pre
 
 p2 <- suppressWarnings(rsm_plot(fit2, type = "contour", optimum = opt2)) +
   labs(title = "Quadratic response surface for yield",
-       x = "Nitrogen, N (kg/ha)", y = "Potassium, K (kg/ha)",
+       x = "Nitrogen, N (kg ha⁻¹)", y = "Potassium, K (kg ha⁻¹)",
        caption = "Black points: 13 CCD runs; cross: constrained maximum inside the experimental region.") +
   theme_readme()
 save_png(p2, "fig02-rsm-contour.png")
@@ -148,10 +148,10 @@ p3 <- ggplot(grid3, aes(N, K, fill = predicted)) +
   geom_point(data = d3, aes(N, K), inherit.aes = FALSE, colour = "black", size = 1.1) +
   geom_point(data = max3, aes(N, K), inherit.aes = FALSE, colour = "#d7191c",
              shape = 4, size = 4.5, stroke = 1.3) +
-  scale_fill_viridis_c(option = "D", name = "Yield (t/ha)") +
-  labs(x = "Nitrogen, N (kg/ha)", y = "Potassium, K (kg/ha)",
+  scale_fill_viridis_c(option = "D", name = "Yield (t ha⁻¹)") +
+  labs(x = "Nitrogen, N (kg ha⁻¹)", y = "Potassium, K (kg ha⁻¹)",
        title = "Fitted Mitscherlich response surface",
-       caption = "Black dots: 36 simulated plots; cross: box-constrained maximum at N = 180, K = 120 kg/ha.") +
+       caption = "Black dots: 36 simulated plots; cross: box-constrained maximum at N = 180, K = 120 kg ha⁻¹.") +
   theme_readme()
 save_png(p3, "fig03-nonlinear-surface.png")
 
@@ -225,7 +225,7 @@ mn5 <- rsm_anova_hierarchical(dat5, "Mn_mg_kg", c("GB", "CE"), "Bloco",
 
 a5 <- fit5$anova
 src_en <- c(
-  "Bloco" = "Block", "Tratamento (9 GL)" = "Treatment (9 df)",
+  "Bloco" = "Block", "Tratamento (9 GL)" = "Treatment",
   "GB (linear)" = "GB linear", "CE (linear)" = "CE linear",
   "GB (quadrático)" = "GB quadratic", "CE (quadrático)" = "CE quadratic",
   "GB x CE (LxL)" = "GB x CE", "Falta de ajuste" = "Lack of fit",
@@ -298,7 +298,7 @@ p5 <- ggplot(grid5, aes(f1, f2, fill = pred)) +
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(0.4, 5.6)) +
   scale_fill_gradient(low = "#f7fbff", high = "#08519c") +
-  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)") +
+  labs(x = "GB (mL L⁻¹)", y = "CE (dS m⁻¹)", fill = "Predicted MS (g)") +
   theme_minimal(base_size = 11)
 save_png(p5, "fig05-hierarchical-rsm.png", width = 9, height = 5.7)
 
@@ -317,7 +317,7 @@ p6 <- ggplot(ce_line, aes(CE, predicted)) +
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(1.005, 1.125)) +
   scale_y_continuous(breaks = seq(1.025, 1.10, by = 0.025)) +
-  labs(x = "CE (dS/m)", y = "Plant height (m)") +
+  labs(x = "CE (dS m⁻¹)", y = "Plant height (m)") +
   theme_minimal(base_size = 11)
 save_png(p6, "fig06-hierarchical-altura.png", width = 6.4, height = 4.8)
 
@@ -334,7 +334,7 @@ p7 <- ggplot(gb_line, aes(GB, predicted)) +
                           sprintf("R\u00b2 = %.1f%%", 100 * mn5$r2_means$value)),
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(160, 189)) +
-  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)") +
+  labs(x = "GB (mL L⁻¹)", y = "Foliar Mn (mg kg⁻¹)") +
   theme_minimal(base_size = 11)
 save_png(p7, "fig07-hierarchical-mn.png", width = 6.4, height = 4.8)
 

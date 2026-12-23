@@ -123,7 +123,7 @@ rsm_plot_design_dispersion(disp, kind = "FDS", language = "en")
 
 ### 2. Quadratic response surface: ANOVA, canonical analysis and constrained optimum
 
-This example simulates a 13-run rotatable CCD in natural units (nitrogen N and potassium K, kg/ha) for a yield response (t/ha), then fits the full second-order model in natural units. `anova()` gives the partial F tests; `rsm_canonical()` classifies the stationary point; `rsm_optimize()` finds the maximum inside the experimental region.
+This example simulates a 13-run rotatable CCD in natural units (nitrogen N and potassium K, kg ha⁻¹) for a yield response (t ha⁻¹), then fits the full second-order model in natural units. `anova()` gives the partial F tests; `rsm_canonical()` classifies the stationary point; `rsm_optimize()` finds the maximum inside the experimental region.
 
 ```r
 library(rsmFlow)
@@ -131,7 +131,7 @@ library(ggplot2)
 
 set.seed(2026)
 d <- rsm_classical_design(c("N", "K"), "ccc", n0 = 5, randomize = TRUE, seed = 2026)
-d$N <- 90 + 60 * d$N            # coded -1, 0, 1 -> natural kg/ha (plus axial points)
+d$N <- 90 + 60 * d$N            # coded -1, 0, 1 -> natural kg ha⁻¹ (plus axial points)
 d$K <- 60 + 40 * d$K
 nc <- (d$N - 90) / 60
 kc <- (d$K - 60) / 40
@@ -150,7 +150,7 @@ p <- suppressMessages(suppressWarnings(
   rsm_plot(fit, type = "contour", optimum = opt)
 )) +
   labs(title = "Quadratic response surface for yield",
-       x = "Nitrogen, N (kg/ha)", y = "Potassium, K (kg/ha)",
+       x = "Nitrogen, N (kg ha⁻¹)", y = "Potassium, K (kg ha⁻¹)",
        caption = "Black points: 13 CCD runs; cross: constrained maximum inside the experimental region.") +
   theme_minimal(base_size = 11) +
   theme(plot.title = element_text(face = "bold"),
@@ -173,7 +173,7 @@ suppressMessages(print(p))
 
 *Figure 2. Fitted quadratic surface in natural units. Contours are elliptical around the fitted stationary point; the cross marks the constrained maximum returned by `rsm_optimize()`.*
 
-**Interpretation.** The model explains 99.36% of the plot-level variation (adjusted R² = 98.90%; RMSE = 0.136 t/ha). Both linear terms are positive and both quadratic terms are negative, producing a convex elliptical surface with a **maximum** at **N = 120.3 kg/ha** and **K = 76.2 kg/ha**, predicted yield **7.83 t/ha**. The negative N:K interaction (p = 0.0096) means the two nutrients partly substitute for one another at high rates. Because the stationary point lies inside the experimental region and the Hessian is negative definite, the model has an interior maximum; confirm it in a new experiment before making a fertilizer recommendation. `rsm_optimize()` searches the fitted region (box bounds from the design by default); see `?rsm_optimize` for restricting or enlarging bounds.
+**Interpretation.** The model explains 99.36% of the plot-level variation (adjusted R² = 98.90%; RMSE = 0.136 t ha⁻¹). Both linear terms are positive and both quadratic terms are negative, producing a convex elliptical surface with a **maximum** at **N = 120.3 kg ha⁻¹** and **K = 76.2 kg ha⁻¹**, predicted yield **7.83 t ha⁻¹**. The negative N:K interaction (p = 0.0096) means the two nutrients partly substitute for one another at high rates. Because the stationary point lies inside the experimental region and the Hessian is negative definite, the model has an interior maximum; confirm it in a new experiment before making a fertilizer recommendation. `rsm_optimize()` searches the fitted region (box bounds from the design by default); see `?rsm_optimize` for restricting or enlarging bounds.
 
 ### 3. Nonlinear agronomic surface: Mitscherlich response
 
@@ -216,10 +216,10 @@ ggplot(grid, aes(N, K, fill = predicted)) +
   geom_point(data = d, aes(N, K), inherit.aes = FALSE, colour = "black", size = 1.1) +
   geom_point(data = max_pt, aes(N, K), inherit.aes = FALSE,
              colour = "#d7191c", shape = 4, size = 4.5, stroke = 1.3) +
-  scale_fill_viridis_c(option = "D", name = "Yield (t/ha)") +
-  labs(x = "Nitrogen, N (kg/ha)", y = "Potassium, K (kg/ha)",
+  scale_fill_viridis_c(option = "D", name = "Yield (t ha⁻¹)") +
+  labs(x = "Nitrogen, N (kg ha⁻¹)", y = "Potassium, K (kg ha⁻¹)",
        title = "Fitted Mitscherlich response surface",
-       caption = "Black dots: 36 simulated plots; cross: box-constrained maximum at N = 180, K = 120 kg/ha.") +
+       caption = "Black dots: 36 simulated plots; cross: box-constrained maximum at N = 180, K = 120 kg ha⁻¹.") +
   theme_minimal(base_size = 11) +
   theme(plot.title = element_text(face = "bold"),
         plot.caption = element_text(size = 8))
@@ -235,13 +235,13 @@ ggplot(grid, aes(N, K, fill = predicted)) +
 
 ![Fitted Mitscherlich response surface for yield](man/figures/readme/fig03-nonlinear-surface.png)
 
-*Figure 3. Fitted Mitscherlich surface over the experimental rectangle; black dots are the 36 simulated plots and the red cross is the constrained maximum at the upper corner (N = 180, K = 120 kg/ha).*
+*Figure 3. Fitted Mitscherlich surface over the experimental rectangle; black dots are the 36 simulated plots and the red cross is the constrained maximum at the upper corner (N = 180, K = 120 kg ha⁻¹).*
 
-**Interpretation.** The fit converged (`nlsLM`; RMSE = 0.0749 t/ha; AIC = −76.43; Jacobian condition number = 633). The estimated asymptote is **A = 9.64 t/ha**; the N response rate `k1 = 0.0179` is smaller than the K rate `k2 = 0.0243`, so yield approaches saturation more slowly for N than for K over the tested ranges. The surface increases in both factors throughout the box, so the maximum is a **boundary optimum** at N = 180, K = 120 kg/ha (predicted 8.76 t/ha), not an interior stationary point. This is an honest result of the tested region: a follow-up experiment extending the N range (or fitting a plateau model) is needed to locate an interior optimum; extrapolation beyond 180 kg N/ha or 120 kg K/ha is not supported by these data.
+**Interpretation.** The fit converged (`nlsLM`; RMSE = 0.0749 t ha⁻¹; AIC = −76.43; Jacobian condition number = 633). The estimated asymptote is **A = 9.64 t ha⁻¹**; the N response rate `k1 = 0.0179` is smaller than the K rate `k2 = 0.0243`, so yield approaches saturation more slowly for N than for K over the tested ranges. The surface increases in both factors throughout the box, so the maximum is a **boundary optimum** at N = 180, K = 120 kg ha⁻¹ (predicted 8.76 t ha⁻¹), not an interior stationary point. This is an honest result of the tested region: a follow-up experiment extending the N range (or fitting a plateau model) is needed to locate an interior optimum; extrapolation beyond 180 kg N/ha or 120 kg K/ha is not supported by these data.
 
 ### 4. Two conflicting responses: desirability and sampled Pareto solutions
 
-Agricultural decisions often trade yield against quality. Here the same 13-run CCD is simulated with two responses: `yield` (to maximize, target range 6–10 t/ha) and `quality` (to maximize, target range 6–9). `rsm_fit_many()` fits both models on a common sample; `rsm_multi_compare()` evaluates candidates over the convex hull of observed factor settings and reports the compromise points chosen by four decision rules.
+Agricultural decisions often trade yield against quality. Here the same 13-run CCD is simulated with two responses: `yield` (to maximize, target range 6–10 t ha⁻¹) and `quality` (to maximize, target range 6–9). `rsm_fit_many()` fits both models on a common sample; `rsm_multi_compare()` evaluates candidates over the convex hull of observed factor settings and reports the compromise points chosen by four decision rules.
 
 ```r
 library(rsmFlow)
@@ -298,7 +298,7 @@ desirability_plot
 
 **Table 4.** Compromise candidates selected by four decision rules (`s$solutions` joined to predictions and desirability).
 
-| Rule | Candidate | N (kg/ha) | K (kg/ha) | Yield (t/ha) | Quality | Desirability | Feasible |
+| Rule | Candidate | N (kg ha⁻¹) | K (kg ha⁻¹) | Yield (t ha⁻¹) | Quality | Desirability | Feasible |
 |---|---:|---:|---:|---:|---:|---:|:---:|
 | desirability | 159 | 102.0 | 84.2 | 7.74 | 8.48 | 0.598 | TRUE |
 | weighted | 158 | 90.0 | 84.2 | 7.59 | 8.60 | 0.588 | TRUE |
@@ -313,7 +313,7 @@ desirability_plot
 
 *Figure 4b. Global desirability across the sampled convex-hull candidates. Darker purple is low desirability and yellow is high; symbols again mark the four selected candidates.*
 
-**Interpretation.** All four rules select feasible candidates near the high-N/high-K corner, but they differ in the yield–quality trade-off. The equal-weight **desirability**, **distance** and **quadratic-loss** rules choose candidate 159 at N = 102, K = 84.2 kg/ha (yield 7.74 t/ha, quality 8.48, desirability 0.598). The **weighted** rule shifts toward quality: candidate 158 at N = 90, K = 84.2 kg/ha gives yield 7.59 t/ha and quality 8.60 with a slightly lower desirability (0.588). The Pareto set has nine sampled candidates, so the choice between yield-leaning and quality-leaning compromises remains a management decision; the candidate grid is finite and is not a global optimum certificate. Change the limits or weights in `rsm_multi_compare()` to reflect local market or quality requirements.
+**Interpretation.** All four rules select feasible candidates near the high-N/high-K corner, but they differ in the yield–quality trade-off. The equal-weight **desirability**, **distance** and **quadratic-loss** rules choose candidate 159 at N = 102, K = 84.2 kg ha⁻¹ (yield 7.74 t ha⁻¹, quality 8.48, desirability 0.598). The **weighted** rule shifts toward quality: candidate 158 at N = 90, K = 84.2 kg ha⁻¹ gives yield 7.59 t ha⁻¹ and quality 8.60 with a slightly lower desirability (0.588). The Pareto set has nine sampled candidates, so the choice between yield-leaning and quality-leaning compromises remains a management decision; the candidate grid is finite and is not a global optimum certificate. Change the limits or weights in `rsm_multi_compare()` to reflect local market or quality requirements.
 
 ### 5. Hierarchical ANOVA, reduced RSM and single-factor regressions
 
@@ -350,7 +350,7 @@ mn
 | Source | df | SS | MS | F | p | Sig. |
 |---|---:|---:|---:|---:|---:|:---:|
 | Block | 3 | 1.9450 | 0.6483 | 0.706 | 0.5570 | ns |
-| Treatment (9 df) | 9 | 12.8967 | 1.4330 | 1.560 | 0.1779 | ns |
+| Treatment | 9 | 12.8967 | 1.4330 | 1.560 | 0.1779 | ns |
 | GB linear | 1 | 4.2677 | 4.2677 | 4.645 | 0.0402 | * |
 | CE linear | 1 | 4.5485 | 4.5485 | 4.951 | 0.0346 | * |
 | GB quadratic | 1 | 1.0977 | 1.0977 | 1.195 | 0.2840 | ns |
@@ -391,7 +391,7 @@ p_total <- ggplot(grid, aes(f1, f2, fill = pred)) +
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(0.4, 5.6)) +
   scale_fill_gradient(low = "#f7fbff", high = "#08519c") +
-  labs(x = "GB (mL/L)", y = "CE (dS/m)", fill = "Predicted MS (g)") +
+  labs(x = "GB (mL L⁻¹)", y = "CE (dS m⁻¹)", fill = "Predicted MS (g)") +
   theme_minimal(base_size = 11)
 p_total
 
@@ -409,7 +409,7 @@ p_altura <- ggplot(ce_line, aes(CE, predicted)) +
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(1.005, 1.125)) +
   scale_y_continuous(breaks = seq(1.025, 1.10, by = 0.025)) +
-  labs(x = "CE (dS/m)", y = "Plant height (m)") +
+  labs(x = "CE (dS m⁻¹)", y = "Plant height (m)") +
   theme_minimal(base_size = 11)
 p_altura
 
@@ -425,14 +425,14 @@ p_mn <- ggplot(gb_line, aes(GB, predicted)) +
                           sprintf("R\u00b2 = %.1f%%", 100 * mn$r2_means$value)),
            size = 3.0, lineheight = 0.95, fill = "white") +
   coord_cartesian(ylim = c(160, 189)) +
-  labs(x = "GB (mL/L)", y = "Foliar Mn (mg/kg)") +
+  labs(x = "GB (mL L⁻¹)", y = "Foliar Mn (mg kg⁻¹)") +
   theme_minimal(base_size = 11)
 p_mn
 ```
 
 ![Reduced response surface for total dry mass](man/figures/readme/fig05-hierarchical-rsm.png)
 
-*Figure 5. Reduced RSM for `MS_Total_g` on the observed convex hull (GB × CE). Tiles show predicted total dry mass; black dots are the ten treatment means; the red cross marks the constrained maximum at GB = 0 and CE = 2.00 dS/m (predicted 10.44 g). The white box inside the plotting area contains only the fitted equation in original GB/CE units and the R² on means (80.9%); the lack-of-fit p value (0.841) and other statistics are reported in Tables 5 and 6. The hull is used for prediction and optimization; no extrapolation outside the observed factor combinations is performed by default.*
+*Figure 5. Reduced RSM for `MS_Total_g` on the observed convex hull (GB × CE). Tiles show predicted total dry mass; black dots are the ten treatment means; the red cross marks the constrained maximum at GB = 0 and CE = 2.00 dS m⁻¹ (predicted 10.44 g). The white box inside the plotting area contains only the fitted equation in original GB/CE units and the R² on means (80.9%); the lack-of-fit p value (0.841) and other statistics are reported in Tables 5 and 6. The hull is used for prediction and optimization; no extrapolation outside the observed factor combinations is performed by default.*
 
 | Altura_m: CE-only regression | Mn_mg_kg: GB-only regression |
 |---|---|
@@ -440,7 +440,7 @@ p_mn
 
 *Figure 6. Single-factor fits returned when only one factor survives selection. Left: `Altura_m` decreases linearly with CE (five marginal means; `**` p < 0.01; R² = 97.4%); right: `Mn_mg_kg` decreases linearly with GB (five marginal means from 30 plots in three blocks; `*` p < 0.05; R² = 45.3%). Each panel contains only the observed means, the fitted line and the original-unit equation with R² on means; there is no main title and no individual replicate is plotted. Both are first-degree models, so `optimum = NULL`: there is no interior stationary point to report.*
 
-**Interpretation.** In `MS_Total_g`, the global 9-df treatment test is not significant (p = 0.178), yet the pure-error-based partial tests identify GB linear (p = 0.040), CE linear (p = 0.035) and CE quadratic (p = 0.043), with no lack of fit (p = 0.834). Hierarchical selection keeps CE linear as the parent of CE quadratic even though its p-value in the final reduced model is 0.192 (`total$coefficients`; the quadratic term has p = 0.067 in that table); the final RSM retains GB + CE + CE², explains 80.9% of the variation among the ten treatment means, and has its constrained maximum on the GB boundary at GB = 0, CE = 2.00 dS/m (10.44 g). The apparent conflict between the non-significant global treatment test and the significant partial terms is expected in a non-orthogonal design with an extra low-low point (T10); report both and interpret selection as exploratory.
+**Interpretation.** In `MS_Total_g`, the global treatment test is not significant (p = 0.178), yet the pure-error-based partial tests identify GB linear (p = 0.040), CE linear (p = 0.035) and CE quadratic (p = 0.043), with no lack of fit (p = 0.834). Hierarchical selection keeps CE linear as the parent of CE quadratic even though its p-value in the final reduced model is 0.192 (`total$coefficients`; the quadratic term has p = 0.067 in that table); the final RSM retains GB + CE + CE², explains 80.9% of the variation among the ten treatment means, and has its constrained maximum on the GB boundary at GB = 0, CE = 2.00 dS m⁻¹ (10.44 g). The apparent conflict between the non-significant global treatment test and the significant partial terms is expected in a non-orthogonal design with an extra low-low point (T10); report both and interpret selection as exploratory.
 
 For `Altura_m`, only CE linear is retained: a single-factor regression with R² = 97.4% on five marginal means (p = 0.0024; lack-of-fit p = 0.896; CV = 5.86%). For `Mn_mg_kg`, the 10 missing values in B4 leave 30 plots in three blocks (18 residual df); only GB linear is retained (R² = 45.3% on five marginal means; p = 0.030; lack-of-fit p = 0.603; CV = 8.13%). Both linear models return `optimum = NULL` by design. The `alpha` argument is a real screening choice (Table 7): lowering it to 0.05 reduces `MS_Total_g` to CE-only and lowering it to 0.01 removes all terms; raw p-values are not adjusted for multiplicity or selection.
 
